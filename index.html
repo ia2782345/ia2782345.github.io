@@ -560,7 +560,7 @@ Include verification code: ${v.showCode}`;
       }
 
       async function callGemini(prompt) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+        const url = `https://generativelanguage.googleapis.com/v1/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
