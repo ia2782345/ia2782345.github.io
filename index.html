@@ -52,11 +52,10 @@
           <span id="historyBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-700 font-semibold">0</span>
         </button>
 
-        <button id="btnApiSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100">
-          <span id="apiDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="apiStatusLabel">Set API Key</span>
-          <i data-lucide="settings-2" class="w-3.5 h-3.5 opacity-75"></i>
-        </button>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium bg-emerald-50 border-emerald-200 text-emerald-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Gemini Ready</span>
+        </div>
       </div>
     </div>
 
@@ -168,48 +167,6 @@
     </div>
   </main>
 
-  <!-- Gemini API Settings Modal -->
-  <div id="apiModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
-            <i data-lucide="key-round" class="w-4 h-4"></i>
-          </div>
-          <h3 class="text-base font-bold text-slate-900">Gemini API Settings</h3>
-        </div>
-        <button id="btnCloseApiModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Enter your Google Gemini API key (from Google AI Studio) to generate live responses. Your key is stored only in your browser's local storage.
-        </p>
-
-        <div>
-          <label for="inputApiKey" class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key</label>
-          <input id="inputApiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-
-        <div>
-          <label for="selectModel" class="block text-xs font-semibold text-slate-700 mb-1">Gemini Model</label>
-          <select id="selectModel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Balanced)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning &amp; Math)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash (Standard)</option>
-          </select>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="btnClearApiKey" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Clear Key</button>
-          <button id="btnSaveApiSettings" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Save Settings</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Send / Share Modal -->
   <div id="sendModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
@@ -271,13 +228,10 @@
     (function () {
       'use strict';
 
-      // Optional: paste your key below for private local use only (never publish a live key publicly)
-      const DEFAULT_API_KEY = '';
+      const WORKER_URL = 'https://misty-waterfall-5879.ia2782345.workers.dev';
 
       const state = {
         activeTab: 'assignment',
-        apiKey: DEFAULT_API_KEY,
-        model: 'gemini-2.5-flash',
         loading: false,
         currentResult: null,
         quizAnswers: {},
@@ -286,15 +240,10 @@
         history: []
       };
 
-      try {
-        state.apiKey = localStorage.getItem('unistudio_api_key') || DEFAULT_API_KEY;
-        state.model = localStorage.getItem('unistudio_model') || 'gemini-2.5-flash';
-      } catch (e) {}
-
       const MODULES = {
         assignment: {
           title: 'Assignment Generator',
-          subtitle: 'Structured university papers with headings & citations',
+          subtitle: 'Structured university papers with citations',
           sample: {
             course: 'CS-204 Data Structures & Algorithms',
             topic: 'Comparison of QuickSort and MergeSort in Real-World Systems',
@@ -407,15 +356,6 @@
         btnClearForm: document.getElementById('btnClearForm'),
         outputContainer: document.getElementById('outputContainer'),
         outputModeBadge: document.getElementById('outputModeBadge'),
-        apiModal: document.getElementById('apiModal'),
-        btnApiSettings: document.getElementById('btnApiSettings'),
-        btnCloseApiModal: document.getElementById('btnCloseApiModal'),
-        btnSaveApiSettings: document.getElementById('btnSaveApiSettings'),
-        btnClearApiKey: document.getElementById('btnClearApiKey'),
-        inputApiKey: document.getElementById('inputApiKey'),
-        selectModel: document.getElementById('selectModel'),
-        apiDot: document.getElementById('apiDot'),
-        apiStatusLabel: document.getElementById('apiStatusLabel'),
         sendModal: document.getElementById('sendModal'),
         btnSendModal: document.getElementById('btnSendModal'),
         btnCloseSendModal: document.getElementById('btnCloseSendModal'),
@@ -450,20 +390,6 @@
           els.toast.classList.add('hidden');
           els.toast.classList.remove('flex');
         }, 2800);
-      }
-
-      function updateApiStatusUI() {
-        const connected = Boolean(state.apiKey.trim());
-        if (connected) {
-          els.btnApiSettings.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100';
-          els.apiDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-          els.apiStatusLabel.textContent = 'Gemini Ready';
-        } else {
-          els.btnApiSettings.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100';
-          els.apiDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-          els.apiStatusLabel.textContent = 'Set API Key';
-        }
-        els.btnGenerateLabel.textContent = 'Generate with Gemini';
       }
 
       function getFormValues() {
@@ -554,25 +480,7 @@ Include verification code: ${v.showCode}`;
       }
 
       async function callGemini(prompt) {
-        const WORKER_URL = "https://misty-waterfall-5879.ia2782345.workers.dev";
-
-async function callGemini(promptText) {
-  const response = await fetch(WORKER_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: promptText }] }]
-    })
-  });
-
-  if (!response.ok) {
-    throw new Error("Request failed: " + response.status);
-  }
-
-  const data = await response.json();
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-}
-        const res = await fetch(url, {
+        const res = await fetch(WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -920,15 +828,6 @@ async function callGemini(promptText) {
         els.btnGenerate.disabled = true;
         els.btnGenerateLabel.textContent = 'Generating...';
 
-        if (!state.apiKey.trim()) {
-          state.loading = false;
-          els.btnGenerate.disabled = false;
-          updateApiStatusUI();
-          els.apiModal.classList.remove('hidden');
-          showToast('Please enter your Gemini API key first.');
-          return;
-        }
-
         try {
           const result = await callGemini(buildPrompt(state.activeTab, values));
           result.type = state.activeTab;
@@ -946,11 +845,11 @@ async function callGemini(promptText) {
           renderOutput();
           showToast('Generated with Gemini!');
         } catch (err) {
-          showToast('Gemini API Error: ' + (err.message || 'Check your API key'));
+          showToast('Gemini API Error: ' + (err.message || 'Please try again'));
         } finally {
           state.loading = false;
           els.btnGenerate.disabled = false;
-          updateApiStatusUI();
+          els.btnGenerateLabel.textContent = 'Generate with Gemini';
         }
       });
 
@@ -959,31 +858,6 @@ async function callGemini(promptText) {
       document.getElementById('btnExportDoc').addEventListener('click', exportWord);
       document.getElementById('btnExportMd').addEventListener('click', exportMarkdown);
       document.getElementById('btnCopy').addEventListener('click', copyToClipboard);
-
-      els.btnApiSettings.addEventListener('click', () => {
-        els.inputApiKey.value = state.apiKey;
-        els.selectModel.value = state.model;
-        els.apiModal.classList.remove('hidden');
-      });
-      els.btnCloseApiModal.addEventListener('click', () => els.apiModal.classList.add('hidden'));
-      els.btnSaveApiSettings.addEventListener('click', () => {
-        state.apiKey = els.inputApiKey.value.trim();
-        state.model = els.selectModel.value;
-        try {
-          localStorage.setItem('unistudio_api_key', state.apiKey);
-          localStorage.setItem('unistudio_model', state.model);
-        } catch (e) {}
-        updateApiStatusUI();
-        els.apiModal.classList.add('hidden');
-        showToast('API settings saved');
-      });
-      els.btnClearApiKey.addEventListener('click', () => {
-        state.apiKey = '';
-        els.inputApiKey.value = '';
-        try { localStorage.removeItem('unistudio_api_key'); } catch (e) {}
-        updateApiStatusUI();
-        showToast('API key cleared');
-      });
 
       els.btnSendModal.addEventListener('click', () => {
         if (!state.currentResult) return showToast('Generate content first before sending.');
@@ -1025,7 +899,6 @@ async function callGemini(promptText) {
       });
       els.btnCloseHistoryModal.addEventListener('click', () => els.historyModal.classList.add('hidden'));
 
-      updateApiStatusUI();
       renderForm();
       renderOutput();
       lucide.createIcons();
@@ -1033,3 +906,4 @@ async function callGemini(promptText) {
   </script>
 </body>
 </html>
+          
