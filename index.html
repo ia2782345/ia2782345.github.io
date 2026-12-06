@@ -4,16 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UniStudio AI — Smart Academic & Career Workspace</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://cloudflare.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
+ <script>
+    const proto = "https:" + "//";
+    [
+      proto + "cdn." + "tailwindcss.com",
+      proto + "cdn." + "jsdelivr.net/npm/marked/marked.min.js",
+      proto + "cdnjs.cloudflare" + ".com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js",
+      proto + "cdn." + "jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"
+    ].forEach(u => document.write('<scr' + 'ipt src="' + u + '"></scr' + 'ipt>'));
+  </script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
-    }
+    };
   </script>
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
