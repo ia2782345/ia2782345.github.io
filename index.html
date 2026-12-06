@@ -1,1274 +1,260 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UniStudio AI — University Student Workspace (Gemini API)</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
-  <style>
-    body {
-      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  <title>UniStudio AI — Smart Academic & Career Workspace</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
     }
+  </script>
+  <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .fade-in { animation: fadeIn 0.2s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    pre.code-block {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 0.875rem 1rem;
-      border-radius: 0.5rem;
-      overflow-x: auto;
-      font-size: 0.8125rem;
-      line-height: 1.5;
-    }
+    .prose h1, .prose h2, .prose h3 { font-weight: 700; margin-top: 1em; margin-bottom: 0.4em; }
+    .prose h1 { font-size: 1.5rem; }
+    .prose h2 { font-size: 1.25rem; }
+    .prose p { margin-bottom: 0.75em; line-height: 1.65; }
+    .prose ul, .prose ol { margin-left: 1.5em; margin-bottom: 0.75em; list-style-type: disc; }
+    .prose code { background: rgba(99, 102, 241, 0.15); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    .prose pre { background: #1e293b; color: #f8fafc; padding: 1em; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
 
-  <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight">UniStudio AI</h1>
-          <p class="text-xs text-slate-500 truncate hidden sm:block">Assignments, Notes, CV, Quiz, Slides &amp; Problem Solver</p>
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-500/30">U</div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-500 to-violet-400 bg-clip-text text-transparent">UniStudio AI</span>
+          <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-medium">● Gemini 2.5 Live</span>
         </div>
       </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnHistory" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition">
-          <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
-          <span class="hidden sm:inline">History</span>
-          <span id="historyBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-700 font-semibold">0</span>
-        </button>
-
-        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium bg-emerald-50 border-emerald-200 text-emerald-800 select-none" title="Connected securely via Cloudflare Worker">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>Cloudflare Ready</span>
-          <i data-lucide="shield-check" class="w-3.5 h-3.5 opacity-80"></i>
-        </div>
-
-
-      </div>
-    </div>
-
-    <!-- Module Tabs -->
-    <div class="border-t border-slate-100 bg-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6">
-        <nav id="moduleTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-2" aria-label="Workspace tools">
-          <button data-tab="assignment" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition bg-indigo-600 text-white shadow-sm">
-            <i data-lucide="file-text" class="w-4 h-4"></i>
-            <span>Assignment</span>
-          </button>
-          <button data-tab="notes" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
-            <span>Notes &amp; Summary</span>
-          </button>
-          <button data-tab="cv" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-            <i data-lucide="id-card" class="w-4 h-4"></i>
-            <span>CV Builder</span>
-          </button>
-          <button data-tab="quiz" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-            <i data-lucide="help-circle" class="w-4 h-4"></i>
-            <span>Quiz Maker</span>
-          </button>
-          <button data-tab="presentation" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-            <i data-lucide="presentation" class="w-4 h-4"></i>
-            <span>Presentation</span>
-          </button>
-          <button data-tab="solver" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
-            <i data-lucide="calculator" class="w-4 h-4"></i>
-            <span>Problem Solver</span>
-          </button>
-        </nav>
-      </div>
+      <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Theme">
+        <span id="themeIcon">☀️</span>
+      </button>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <div class="max-w-5xl mx-auto w-full px-4 pt-4">
+    <div id="ad-top-banner" class="w-full min-h-[70px] rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50 flex items-center justify-center text-xs text-slate-400 overflow-hidden">
+      <!-- PASTE ADSTERRA 728x90 SCRIPT HERE -->
+      <span>Advertisement Space (728x90 Banner)</span>
+    </div>
+  </div>
 
-      <!-- Left Column: Input Form -->
-      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <div class="flex items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 id="formTitle" class="text-base font-bold text-slate-900">Assignment Generator</h2>
-            <p id="formSubtitle" class="text-xs text-slate-500">Structured university papers with citations</p>
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-6 border-b border-slate-200 dark:border-slate-800" id="toolTabs">
+      <button onclick="selectTool('assignment')" data-tool="assignment" class="tool-btn">📝 Assignment Writer</button>
+      <button onclick="selectTool('notes')" data-tool="notes" class="tool-btn">📚 Notes & Summary</button>
+      <button onclick="selectTool('cv')" data-tool="cv" class="tool-btn">💼 CV / Resume Builder</button>
+      <button onclick="selectTool('quiz')" data-tool="quiz" class="tool-btn">🧠 Quiz & Exam Prep</button>
+      <button onclick="selectTool('ppt')" data-tool="ppt" class="tool-btn">📊 Slide Deck Maker</button>
+      <button onclick="selectTool('solver')" data-tool="solver" class="tool-btn">⚡ Homework & Code Solver</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm h-fit">
+        <div class="mb-5">
+          <h1 id="toolTitle" class="text-xl font-bold">Assignment Writer</h1>
+          <p id="toolDesc" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+        </div>
+
+        <form id="aiForm" class="space-y-4">
+          <div id="dynamicFields" class="space-y-4"></div>
+
+          <div id="imageUploadBox" class="hidden">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Upload Question Photo (Optional)</label>
+            <input type="file" id="imageInput" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 dark:file:bg-indigo-950 file:text-indigo-600 dark:file:text-indigo-400 cursor-pointer border border-slate-200 dark:border-slate-800 rounded-xl p-1.5" />
           </div>
-          <button id="btnFillSample" type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg transition shrink-0">
-            Fill Sample
+
+          <button type="submit" id="generateBtn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+            <span>✨ Generate with Gemini AI</span>
           </button>
-        </div>
-
-        <form id="generatorForm" class="space-y-4">
-          <!-- Dynamic fields rendered by JS -->
-          <div id="dynamicFields" class="space-y-3.5"></div>
-
-          <!-- Browse Files or Photo (Available in Every Section) -->
-          <div class="pt-1">
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Attach Files or Photo (optional)</label>
-            <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl p-3.5 bg-slate-50/70 transition text-center">
-              <input id="fileAttachmentInput" type="file" accept="image/*,.pdf,.txt,.md,.csv,.json,.cpp,.py,.js,.html" multiple class="hidden" />
-              <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
-                <button id="btnBrowseFiles" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 shadow-2xs transition">
-                  <i data-lucide="folder-open" class="w-3.5 h-3.5 text-indigo-600"></i>
-                  <span>Browse Files</span>
-                </button>
-                <button id="btnBrowsePhoto" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 shadow-2xs transition">
-                  <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i>
-                  <span>Upload Photo</span>
-                </button>
-              </div>
-              <p class="text-[11px] text-slate-500 mt-1.5">Supports photos (PNG, JPG), PDFs, and text/code files (.txt, .md, .py, .cpp)</p>
-              <div id="attachmentPreviewList" class="mt-2.5 flex flex-wrap gap-2 justify-center"></div>
-            </div>
-          </div>
-
-          <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
-            <button id="btnGenerate" type="submit" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition disabled:opacity-60">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-              <span id="btnGenerateLabel">Generate Content</span>
-            </button>
-            <button id="btnClearForm" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-medium transition">
-              Reset
-            </button>
-          </div>
         </form>
-      </section>
 
-      <!-- Right Column: Output & Export -->
-      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col min-h-[540px]">
-        <!-- Export Toolbar -->
-        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 rounded-t-2xl">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Export &amp; Send</span>
-            <span id="outputModeBadge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Ready</span>
+        <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+          <div id="ad-sidebar-box" class="w-full min-h-[120px] rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 flex items-center justify-center text-xs text-slate-400">
+            <!-- PASTE ADSTERRA NATIVE BANNER SCRIPT HERE -->
+            <span>Sponsored Native Widget</span>
           </div>
+        </div>
+      </div>
 
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[520px]">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-900/50 rounded-t-2xl">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Document Output</span>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btnExportPdf" type="button" class="export-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition" title="Download PDF">
-              <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-              <span>PDF</span>
-            </button>
-            <button id="btnExportPptx" type="button" class="export-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold transition" title="Download PowerPoint">
-              <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
-              <span>PPTX</span>
-            </button>
-            <button id="btnExportDoc" type="button" class="export-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition" title="Download Word Document">
-              <i data-lucide="file-type" class="w-3.5 h-3.5"></i>
-              <span>Word</span>
-            </button>
-            <button id="btnExportMd" type="button" class="export-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition" title="Download Markdown">
-              <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
-              <span>.MD</span>
-            </button>
-            <button id="btnCopy" type="button" class="export-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition" title="Copy Text">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copy</span>
-            </button>
-            <button id="btnSendModal" type="button" class="export-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition" title="Send via Email or WhatsApp">
-              <i data-lucide="send" class="w-3.5 h-3.5"></i>
-              <span>Send</span>
-            </button>
+            <button onclick="copyResult()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200/70 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition">📋 Copy</button>
+            <button onclick="downloadPDF()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white transition">📕 PDF</button>
+            <button onclick="downloadWord()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition">📘 Word</button>
+            <button onclick="downloadPPTX()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-600 hover:text-white transition">📙 PPTX</button>
           </div>
         </div>
 
-        <!-- Output Viewport -->
-        <div id="outputContainer" class="p-5 sm:p-6 flex-1 overflow-y-auto">
-          <!-- Rendered dynamically -->
-        </div>
-      </section>
+        <div class="p-6 flex-1 overflow-y-auto relative">
+          <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center py-16 px-4">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-3xl mb-4">🚀</div>
+            <h3 class="font-bold text-lg">Ready to Create</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mt-1">Fill in your details on the left and click Generate. Export directly as PDF, Word, or PowerPoint.</p>
+          </div>
 
-    </div>,
-    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/15395b616bd71f848c4c8a608e4d229e"></script>
-<div id="container-15395b616bd71f848c4c8a608e4d229e"></div>
+          <div id="loadingState" class="hidden h-full flex flex-col items-center justify-center text-center py-16">
+            <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+            <p class="font-semibold text-indigo-500 animate-pulse">Gemini AI is writing your content...</p>
+            <p class="text-xs text-slate-400 mt-1">This usually takes 5–10 seconds.</p>
+          </div>
+
+          <div id="resultContent" class="hidden prose dark:prose-invert max-w-none text-sm sm:text-base"></div>
+        </div>
+      </div>
+    </div>
   </main>
 
-  <!-- Send / Share Modal -->
-  <div id="sendModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="send" class="w-4 h-4"></i>
-          </div>
-          <h3 class="text-base font-bold text-slate-900">Send Document</h3>
-        </div>
-        <button id="btnCloseSendModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="space-y-4">
-        <div>
-          <label for="sendEmailTo" class="block text-xs font-semibold text-slate-700 mb-1">Recipient Email (optional)</label>
-          <input id="sendEmailTo" type="email" placeholder="professor@university.edu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btnSendEmail" type="button" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
-            <i data-lucide="mail" class="w-4 h-4"></i>
-            <span>Open Email</span>
-          </button>
-          <button id="btnSendWhatsApp" type="button" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-            <i data-lucide="message-circle" class="w-4 h-4"></i>
-            <span>WhatsApp</span>
-          </button>
-        </div>
-
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          Tip: Download the <strong>PDF</strong>, <strong>PPTX</strong>, or <strong>Word</strong> file first if you want to attach the formatted file to your email or WhatsApp message.
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- History Modal -->
-  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 fade-in max-h-[80vh] flex flex-col">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-slate-900">Saved Session History</h3>
-        <button id="btnCloseHistoryModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div id="historyList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg fade-in">
-    <span id="toastText">Done</span>
-  </div>
-
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
+    UniStudio AI • Built for Students • Powered by Google Gemini
+  </footer>
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniStudio AI — Smart Academic & Career Workspace</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
   <script>
-    (function () {
-      'use strict';
-
-      // -------------------- State --------------------
-      const WORKER_URL = 'https://soft-base-ad8d.ia2782345.workers.dev';
-
-      const state = {
-        activeTab: 'assignment',
-        model: 'gemini-3.5-flash-lite',
-        loading: false,
-        currentResult: null, // structured result object
-        quizAnswers: {},
-        quizChecked: false,
-        currentSlideIndex: 0,
-        attachments: [],
-        history: []
-      };
-
-      // -------------------- Module Configs --------------------
-      const MODULES = {
-        assignment: {
-          title: 'Assignment Generator',
-          subtitle: 'Structured university papers with headings & citations',
-          sample: {
-            course: 'CS-204 Data Structures & Algorithms',
-            topic: 'Comparison of QuickSort and MergeSort in Real-World Systems',
-            level: 'Undergraduate',
-            citation: 'IEEE',
-            length: 'Medium (~800 words)',
-            notes: 'Include time/space complexity table and a brief C++ example.'
-          },
-          fields: [
-            { id: 'course', label: 'Course Name / Code', type: 'text', placeholder: 'e.g., CS-204 Data Structures' },
-            { id: 'topic', label: 'Assignment Topic / Prompt', type: 'textarea', rows: 3, placeholder: 'Describe the assignment question or title...' },
-            { id: 'level', label: 'Academic Level', type: 'select', options: ['Undergraduate', 'Graduate / Masters', 'High School / College'] },
-            { id: 'citation', label: 'Citation Style', type: 'select', options: ['APA 7th', 'IEEE', 'MLA 9th', 'Harvard'] },
-            { id: 'length', label: 'Depth / Length', type: 'select', options: ['Short (~400 words)', 'Medium (~800 words)', 'Detailed (~1500 words)'] },
-            { id: 'notes', label: 'Extra Instructions (optional)', type: 'textarea', rows: 2, placeholder: 'Any rubric requirements, code language, or focus areas...' }
-          ]
-        },
-        notes: {
-          title: 'Notes & Summary Maker',
-          subtitle: 'Turn lectures or chapters into crisp exam-ready notes',
-          sample: {
-            subject: 'Discrete Structures',
-            topic: 'Propositional Logic, Truth Tables, and Logical Equivalences',
-            format: 'Exam Revision Sheet',
-            sourceText: 'Focus on implication (p -> q), biconditional, De Morgan laws, tautologies, and modus ponens.'
-          },
-          fields: [
-            { id: 'subject', label: 'Subject / Course', type: 'text', placeholder: 'e.g., Discrete Structures' },
-            { id: 'topic', label: 'Lecture Topic', type: 'text', placeholder: 'e.g., Propositional Logic & Equivalences' },
-            { id: 'format', label: 'Summary Format', type: 'select', options: ['Exam Revision Sheet', 'Cornell-Style Notes', 'Executive Bullet Summary', 'Formula & Definition Cheat Sheet'] },
-            { id: 'sourceText', label: 'Paste Lecture Text or Key Points', type: 'textarea', rows: 5, placeholder: 'Paste raw lecture notes, syllabus bullets, or textbook excerpt...' }
-          ]
-        },
-        cv: {
-          title: 'Academic & Tech CV Builder',
-          subtitle: 'ATS-ready resume tailored for internships & scholarships',
-          sample: {
-            fullName: 'Ayesha Khan',
-            role: 'Software Engineering Undergraduate',
-            contact: 'Peshawar, Pakistan | ayesha.khan@example.edu | github.com/ayeshakhan',
-            education: 'B.S. Software Engineering, IMSciences Peshawar (Expected 2028) — CGPA 3.72/4.0',
-            skills: 'C++, Python, HTML/CSS/JS, SQL, Git, Problem Solving, Technical Writing',
-            experience: 'Built a Student Expense Tracker in C++ (file handling + sorting).\nVolunteer Web Coordinator, Campus Tech Society (2025–Present).'
-          },
-          fields: [
-            { id: 'fullName', label: 'Full Name', type: 'text', placeholder: 'Your full name' },
-            { id: 'role', label: 'Target Role / Headline', type: 'text', placeholder: 'e.g., Software Engineering Intern' },
-            { id: 'contact', label: 'Contact Line (City, Email, Links)', type: 'text', placeholder: 'City | email@domain.com | LinkedIn / GitHub' },
-            { id: 'education', label: 'Education', type: 'textarea', rows: 2, placeholder: 'Degree, University, Graduation Year, GPA...' },
-            { id: 'skills', label: 'Technical & Soft Skills', type: 'textarea', rows: 2, placeholder: 'Comma-separated skills...' },
-            { id: 'experience', label: 'Projects & Experience', type: 'textarea', rows: 4, placeholder: 'List projects, internships, or campus leadership...' }
-          ]
-        },
-        quiz: {
-          title: 'Interactive Quiz Maker',
-          subtitle: 'Practice MCQs with instant grading & explanations',
-          sample: {
-            topic: 'Operating Systems: Process Scheduling & Deadlocks',
-            count: '5',
-            difficulty: 'Intermediate',
-            sourceText: 'Cover FCFS, Round Robin, Banker algorithm, and Coffman deadlock conditions.'
-          },
-          fields: [
-            { id: 'topic', label: 'Quiz Topic', type: 'text', placeholder: 'e.g., Operating Systems Scheduling' },
-            { id: 'count', label: 'Number of Questions', type: 'select', options: ['3', '5', '8', '10'] },
-            { id: 'difficulty', label: 'Difficulty', type: 'select', options: ['Beginner', 'Intermediate', 'University Exam'] },
-            { id: 'sourceText', label: 'Study Material / Focus Areas (optional)', type: 'textarea', rows: 4, placeholder: 'Paste notes or list subtopics to test...' }
-          ]
-        },
-        presentation: {
-          title: 'Presentation Deck Builder',
-          subtitle: 'Slide-by-slide outline + speaker notes + .PPTX export',
-          sample: {
-            topic: 'AI in Healthcare: Diagnostics & Ethical Challenges',
-            slides: '6',
-            audience: 'University Seminar',
-            keyPoints: 'Medical imaging, early detection, data privacy, algorithmic bias, future outlook.'
-          },
-          fields: [
-            { id: 'topic', label: 'Presentation Title / Topic', type: 'text', placeholder: 'e.g., Renewable Energy Grid Storage' },
-            { id: 'slides', label: 'Slide Count', type: 'select', options: ['5', '6', '8', '10'] },
-            { id: 'audience', label: 'Audience / Style', type: 'select', options: ['University Seminar', 'Project Defense', 'Class Lecture', 'Startup Pitch'] },
-            { id: 'keyPoints', label: 'Key Points to Cover', type: 'textarea', rows: 4, placeholder: 'List main sections or paste your outline...' }
-          ]
-        },
-        solver: {
-          title: 'Step-by-Step Problem Solver',
-          subtitle: 'Math, Discrete Structures, Logic, C++/Python & Science',
-          sample: {
-            subject: 'Discrete Structures / Math',
-            problem: 'Prove by mathematical induction that 1 + 2 + 3 + ... + n = n(n + 1) / 2 for all integers n >= 1, and verify for n = 10.',
-            showCode: 'No'
-          },
-          fields: [
-            { id: 'subject', label: 'Subject Area', type: 'select', options: ['Discrete Structures / Math', 'C++ / Python Programming', 'Calculus & Linear Algebra', 'Physics / Engineering', 'Statistics & Probability'] },
-            { id: 'problem', label: 'Enter Problem or Paste Code/Equation', type: 'textarea', rows: 5, placeholder: 'Write the exact question, equation, or buggy code...' },
-            { id: 'showCode', label: 'Include Verification Code?', type: 'select', options: ['No', 'Yes (Python)', 'Yes (C++)'] }
-          ]
-        }
-      };
-
-      // -------------------- DOM Refs --------------------
-      const els = {
-        dynamicFields: document.getElementById('dynamicFields'),
-        formTitle: document.getElementById('formTitle'),
-        formSubtitle: document.getElementById('formSubtitle'),
-        generatorForm: document.getElementById('generatorForm'),
-        btnGenerate: document.getElementById('btnGenerate'),
-        btnGenerateLabel: document.getElementById('btnGenerateLabel'),
-        btnFillSample: document.getElementById('btnFillSample'),
-        btnClearForm: document.getElementById('btnClearForm'),
-        fileAttachmentInput: document.getElementById('fileAttachmentInput'),
-        btnBrowseFiles: document.getElementById('btnBrowseFiles'),
-        btnBrowsePhoto: document.getElementById('btnBrowsePhoto'),
-        attachmentPreviewList: document.getElementById('attachmentPreviewList'),
-        outputContainer: document.getElementById('outputContainer'),
-        outputModeBadge: document.getElementById('outputModeBadge'),
-
-        sendModal: document.getElementById('sendModal'),
-        btnSendModal: document.getElementById('btnSendModal'),
-        btnCloseSendModal: document.getElementById('btnCloseSendModal'),
-        sendEmailTo: document.getElementById('sendEmailTo'),
-        btnSendEmail: document.getElementById('btnSendEmail'),
-        btnSendWhatsApp: document.getElementById('btnSendWhatsApp'),
-        historyModal: document.getElementById('historyModal'),
-        btnHistory: document.getElementById('btnHistory'),
-        btnCloseHistoryModal: document.getElementById('btnCloseHistoryModal'),
-        historyList: document.getElementById('historyList'),
-        historyBadge: document.getElementById('historyBadge'),
-        toast: document.getElementById('toast'),
-        toastText: document.getElementById('toastText')
-      };
-
-      // -------------------- Helpers --------------------
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      let toastTimer = null;
-      function showToast(msg) {
-        els.toastText.textContent = msg;
-        els.toast.classList.remove('hidden');
-        els.toast.classList.add('flex');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          els.toast.classList.add('hidden');
-          els.toast.classList.remove('flex');
-        }, 2800);
-      }
-
-      function updateApiStatusUI() {
-        els.btnGenerateLabel.textContent = 'Generate with Gemini';
-      }
-
-      function getFormValues() {
-        const cfg = MODULES[state.activeTab];
-        const values = {};
-        cfg.fields.forEach((f) => {
-          const el = document.getElementById('field_' + f.id);
-          values[f.id] = el ? el.value.trim() : '';
-        });
-        return values;
-      }
-
-      function setFormValues(obj) {
-        const cfg = MODULES[state.activeTab];
-        cfg.fields.forEach((f) => {
-          const el = document.getElementById('field_' + f.id);
-          if (el && obj[f.id] !== undefined) {
-            el.value = obj[f.id];
-          }
-        });
-      }
-
-      function renderForm() {
-        const cfg = MODULES[state.activeTab];
-        els.formTitle.textContent = cfg.title;
-        els.formSubtitle.textContent = cfg.subtitle;
-
-        els.dynamicFields.innerHTML = cfg.fields.map((f) => {
-          if (f.type === 'select') {
-            const opts = f.options.map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
-            return `
-              <div>
-                <label for="field_${f.id}" class="block text-xs font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
-                <select id="field_${f.id}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">${opts}</select>
-              </div>
-            `;
-          }
-          if (f.type === 'textarea') {
-            return `
-              <div>
-                <label for="field_${f.id}" class="block text-xs font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
-                <textarea id="field_${f.id}" rows="${f.rows || 3}" placeholder="${escapeHtml(f.placeholder || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-              </div>
-            `;
-          }
-          return `
-            <div>
-              <label for="field_${f.id}" class="block text-xs font-semibold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
-              <input id="field_${f.id}" type="text" placeholder="${escapeHtml(f.placeholder || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-          `;
-        }).join('');
-
-        // Pre-fill sample on first load so the workspace is immediately usable
-        setFormValues(cfg.sample);
-      }
-
-      // -------------------- Gemini API Call --------------------
-      function buildPrompt(tab, v) {
-        if (tab === 'assignment') {
-          return `You are an expert university academic assistant. Create a well-structured assignment in JSON format ONLY (no markdown fences) with keys:
-{"title": string, "subtitle": string, "sections": [{"heading": string, "paragraphs": [string], "bullets": [string], "code": string}], "references": [string]}
-Course: ${v.course}
-Topic: ${v.topic}
-Level: ${v.level}
-Citation Style: ${v.citation}
-Length: ${v.length}
-Extra notes: ${v.notes}`;
-        }
-        if (tab === 'notes') {
-          return `You are a university study coach. Create structured study notes in JSON format ONLY (no markdown fences) with keys:
-{"title": string, "subtitle": string, "sections": [{"heading": string, "paragraphs": [string], "bullets": [string], "code": string}], "examTips": [string]}
-Subject: ${v.subject}
-Topic: ${v.topic}
-Format: ${v.format}
-Source text: ${v.sourceText}`;
-        }
-        if (tab === 'cv') {
-          return `You are a career advisor for university students. Polish and structure this CV into JSON format ONLY (no markdown fences) with keys:
-{"fullName": string, "role": string, "contact": string, "summary": string, "education": [string], "skills": [string], "experience": [{"title": string, "bullets": [string]}]}
-Name: ${v.fullName}
-Role: ${v.role}
-Contact: ${v.contact}
-Education: ${v.education}
-Skills: ${v.skills}
-Experience/Projects: ${v.experience}`;
-        }
-        if (tab === 'quiz') {
-          return `You are a university professor. Generate exactly ${v.count || 5} multiple-choice questions in JSON format ONLY (no markdown fences) with keys:
-{"title": string, "subtitle": string, "questions": [{"question": string, "options": [string, string, string, string], "correctIndex": number, "explanation": string}]}
-Topic: ${v.topic}
-Difficulty: ${v.difficulty}
-Material: ${v.sourceText}`;
-        }
-        if (tab === 'presentation') {
-          return `You are a presentation designer. Create a ${v.slides || 6}-slide presentation in JSON format ONLY (no markdown fences) with keys:
-{"title": string, "subtitle": string, "slides": [{"title": string, "bullets": [string], "notes": string}]}
-Topic: ${v.topic}
-Audience: ${v.audience}
-Key points: ${v.keyPoints}`;
-        }
-        return `You are a university tutor. Solve the following problem step-by-step in JSON format ONLY (no markdown fences) with keys:
-{"title": string, "subtitle": string, "steps": [{"stepTitle": string, "detail": string}], "finalAnswer": string, "code": string}
-Subject: ${v.subject}
-Problem: ${v.problem}
-Include verification code: ${v.showCode}`;
-      }
-
-      function renderAttachments() {
-        if (!state.attachments.length) {
-          els.attachmentPreviewList.innerHTML = '';
-          return;
-        }
-        els.attachmentPreviewList.innerHTML = state.attachments.map((att, idx) => `
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 shadow-2xs">
-            ${att.previewUrl ? `<img src="${att.previewUrl}" alt="" class="w-5 h-5 rounded object-cover" />` : `<i data-lucide="file" class="w-3.5 h-3.5 text-indigo-500"></i>`}
-            <span class="max-w-[130px] truncate font-medium">${escapeHtml(att.name)}</span>
-            <button type="button" data-remove-att="${idx}" class="text-slate-400 hover:text-rose-600 ml-0.5" title="Remove">&times;</button>
-          </div>
-        `).join('');
-        els.attachmentPreviewList.querySelectorAll('[data-remove-att]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const i = parseInt(btn.dataset.removeAtt, 10);
-            state.attachments.splice(i, 1);
-            renderAttachments();
-            lucide.createIcons();
-          });
-        });
-        lucide.createIcons();
-      }
-
-      function handleSelectedFiles(fileList) {
-        const files = Array.from(fileList || []);
-        files.forEach((file) => {
-          if (state.attachments.length >= 5) {
-            showToast('Maximum 5 attachments per request.');
-            return;
-          }
-          const isImage = file.type.startsWith('image/');
-          const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-          const reader = new FileReader();
-          reader.onload = () => {
-            if (isImage || isPdf) {
-              const dataUrl = String(reader.result || '');
-              const base64 = dataUrl.split(',')[1] || '';
-              state.attachments.push({
-                name: file.name,
-                kind: isImage ? 'image' : 'pdf',
-                mimeType: file.type || (isPdf ? 'application/pdf' : 'image/png'),
-                base64,
-                previewUrl: isImage ? dataUrl : ''
-              });
-            } else {
-              state.attachments.push({
-                name: file.name,
-                kind: 'text',
-                textContent: String(reader.result || '').slice(0, 12000)
-              });
-            }
-            renderAttachments();
-          };
-          if (isImage || isPdf) reader.readAsDataURL(file);
-          else reader.readAsText(file);
-        });
-      }
-
-      async function callGemini(prompt, attachments) {
-        const parts = [{ text: prompt }];
-        (attachments || []).forEach((att) => {
-          if (att.kind === 'text') {
-            parts.push({ text: `
-
---- Attached File: ${att.name} ---
-${att.textContent}` });
-          } else if (att.base64) {
-            parts.push({ inlineData: { mimeType: att.mimeType, data: att.base64 } });
-          }
-        });
-
-        const res = await fetch(WORKER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: state.model, contents: [{ parts }], generationConfig: { temperature: 0.4, responseMimeType: 'application/json' } })
-        });
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData?.error?.message || `HTTP ${res.status}`);
-        }
-        const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        return JSON.parse(cleaned);
-      }
-
-      // -------------------- Render Output --------------------
-      function renderOutput() {
-        const res = state.currentResult;
-        if (!res) {
-          els.outputModeBadge.classList.add('hidden');
-          els.outputContainer.innerHTML = `
-            <div class="h-full min-h-[380px] flex flex-col items-center justify-center text-center px-4">
-              <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
-                <i data-lucide="sparkles" class="w-7 h-7"></i>
-              </div>
-              <h3 class="text-base font-bold text-slate-900 mb-1">Ready to Generate</h3>
-              <p class="text-sm text-slate-500 max-w-md">
-                Fill in the details on the left (or click <strong>Fill Sample</strong>) and hit Generate. Export anytime as <strong>PDF</strong>, <strong>PPTX</strong>, <strong>Word</strong>, or <strong>Markdown</strong>.
-              </p>
-            </div>
-          `;
-          lucide.createIcons();
-          return;
-        }
-
-        els.outputModeBadge.classList.remove('hidden');
-        els.outputModeBadge.textContent = 'Gemini AI';
-
-        if (res.type === 'quiz') {
-          renderQuiz(res);
-        } else if (res.type === 'presentation') {
-          renderPresentation(res);
-        } else if (res.type === 'cv') {
-          renderCV(res);
-        } else if (res.type === 'solver') {
-          renderSolver(res);
-        } else {
-          renderDocument(res);
-        }
-        lucide.createIcons();
-      }
-
-      function renderDocument(res) {
-        const sectionsHtml = (res.sections || []).map((s) => `
-          <div class="mb-5">
-            <h4 class="text-base font-bold text-slate-900 mb-2">${escapeHtml(s.heading)}</h4>
-            ${(s.paragraphs || []).map((p) => `<p class="text-sm text-slate-700 leading-relaxed mb-2">${escapeHtml(p)}</p>`).join('')}
-            ${(s.bullets && s.bullets.length) ? `<ul class="list-disc pl-5 space-y-1 text-sm text-slate-700 mb-2">${s.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>` : ''}
-            ${s.code ? `<pre class="code-block mt-2"><code>${escapeHtml(s.code)}</code></pre>` : ''}
-          </div>
-        `).join('');
-
-        const refsHtml = (res.references && res.references.length) ? `
-          <div class="mt-6 pt-4 border-t border-slate-200">
-            <h4 class="text-sm font-bold text-slate-900 mb-2">References</h4>
-            <ul class="space-y-1 text-xs text-slate-600">${res.references.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>
-          </div>
-        ` : '';
-
-        const tipsHtml = (res.examTips && res.examTips.length) ? `
-          <div class="mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">Exam Tips</h4>
-            <ul class="list-disc pl-4 space-y-1 text-xs text-amber-900">${res.examTips.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
-          </div>
-        ` : '';
-
-        els.outputContainer.innerHTML = `
-          <article class="fade-in">
-            <div class="pb-4 mb-5 border-b border-slate-200">
-              <h3 class="text-xl font-bold text-slate-900">${escapeHtml(res.title)}</h3>
-              <p class="text-xs text-slate-500 mt-1">${escapeHtml(res.subtitle)}</p>
-            </div>
-            ${sectionsHtml}
-            ${tipsHtml}
-            ${refsHtml}
-          </article>
-        `;
-      }
-
-      function renderCV(res) {
-        els.outputContainer.innerHTML = `
-          <article class="fade-in border border-slate-200 rounded-xl p-6 bg-white shadow-xs">
-            <div class="border-b-2 border-indigo-600 pb-4 mb-4">
-              <h3 class="text-2xl font-bold text-slate-900">${escapeHtml(res.fullName)}</h3>
-              <p class="text-sm font-semibold text-indigo-600">${escapeHtml(res.role)}</p>
-              <p class="text-xs text-slate-500 mt-1">${escapeHtml(res.contact)}</p>
-            </div>
-
-            <div class="mb-4">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Profile Summary</h4>
-              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(res.summary)}</p>
-            </div>
-
-            <div class="mb-4">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Education</h4>
-              <ul class="list-disc pl-5 space-y-1 text-sm text-slate-700">
-                ${(res.education || []).map((e) => `<li>${escapeHtml(e)}</li>`).join('')}
-              </ul>
-            </div>
-
-            <div class="mb-4">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Skills</h4>
-              <div class="flex flex-wrap gap-1.5">
-                ${(res.skills || []).map((sk) => `<span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-800 text-xs font-medium">${escapeHtml(sk)}</span>`).join('')}
-              </div>
-            </div>
-
-            <div>
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Projects &amp; Experience</h4>
-              <div class="space-y-3">
-                ${(res.experience || []).map((exp) => `
-                  <div>
-                    <p class="text-sm font-semibold text-slate-900">${escapeHtml(exp.title)}</p>
-                    <ul class="list-disc pl-5 text-sm text-slate-700 space-y-0.5">
-                      ${(exp.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
-                    </ul>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </article>
-        `;
-      }
-
-      function renderQuiz(res) {
-        const qs = res.questions || [];
-        let scoreHtml = '';
-        if (state.quizChecked) {
-          let correct = 0;
-          qs.forEach((q, idx) => {
-            if (state.quizAnswers[idx] === q.correctIndex) correct++;
-          });
-          const pct = qs.length ? Math.round((correct / qs.length) * 100) : 0;
-          scoreHtml = `
-            <div class="mb-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
-              <span class="text-sm font-bold text-indigo-900">Your Score: ${correct} / ${qs.length} (${pct}%)</span>
-              <button id="btnRetakeQuiz" type="button" class="text-xs font-semibold text-indigo-700 hover:underline">Retake Quiz</button>
-            </div>
-          `;
-        }
-
-        const qHtml = qs.map((q, qIdx) => {
-          const chosen = state.quizAnswers[qIdx];
-          const optsHtml = (q.options || []).map((opt, oIdx) => {
-            let cls = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700';
-            if (state.quizChecked) {
-              if (oIdx === q.correctIndex) {
-                cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
-              } else if (chosen === oIdx && chosen !== q.correctIndex) {
-                cls = 'border-rose-400 bg-rose-50 text-rose-900';
-              }
-            } else if (chosen === oIdx) {
-              cls = 'border-indigo-500 bg-indigo-50 text-indigo-900 font-medium';
-            }
-            return `
-              <button type="button" data-q="${qIdx}" data-o="${oIdx}" class="quiz-opt w-full text-left px-3.5 py-2 rounded-xl border text-sm transition ${cls}">
-                <span class="font-semibold mr-2">${String.fromCharCode(65 + oIdx)}.</span>${escapeHtml(opt)}
-              </button>
-            `;
-          }).join('');
-
-          const expHtml = state.quizChecked ? `
-            <p class="mt-2 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-              <strong>Explanation:</strong> ${escapeHtml(q.explanation)}
-            </p>
-          ` : '';
-
-          return `
-            <div class="p-4 rounded-xl border border-slate-200 bg-white mb-3.5">
-              <p class="text-sm font-semibold text-slate-900 mb-2.5">${qIdx + 1}. ${escapeHtml(q.question)}</p>
-              <div class="space-y-2">${optsHtml}</div>
-              ${expHtml}
-            </div>
-          `;
-        }).join('');
-
-        els.outputContainer.innerHTML = `
-          <div class="fade-in">
-            <div class="pb-3 mb-4 border-b border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <h3 class="text-lg font-bold text-slate-900">${escapeHtml(res.title)}</h3>
-                <p class="text-xs text-slate-500">${escapeHtml(res.subtitle)}</p>
-              </div>
-              ${!state.quizChecked ? `<button id="btnCheckQuiz" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shrink-0">Check Answers</button>` : ''}
-            </div>
-            ${scoreHtml}
-            ${qHtml}
-          </div>
-        `;
-
-        els.outputContainer.querySelectorAll('.quiz-opt').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (state.quizChecked) return;
-            const qIdx = parseInt(btn.dataset.q, 10);
-            const oIdx = parseInt(btn.dataset.o, 10);
-            state.quizAnswers[qIdx] = oIdx;
-            renderOutput();
-          });
-        });
-
-        const btnCheck = document.getElementById('btnCheckQuiz');
-        if (btnCheck) {
-          btnCheck.addEventListener('click', () => {
-            state.quizChecked = true;
-            renderOutput();
-          });
-        }
-        const btnRetake = document.getElementById('btnRetakeQuiz');
-        if (btnRetake) {
-          btnRetake.addEventListener('click', () => {
-            state.quizAnswers = {};
-            state.quizChecked = false;
-            renderOutput();
-          });
-        }
-      }
-
-      function renderPresentation(res) {
-        const slides = res.slides || [];
-        if (state.currentSlideIndex >= slides.length) state.currentSlideIndex = 0;
-        const slide = slides[state.currentSlideIndex] || { title: '', bullets: [], notes: '' };
-
-        els.outputContainer.innerHTML = `
-          <div class="fade-in space-y-4">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
-              <div>
-                <h3 class="text-lg font-bold text-slate-900">${escapeHtml(res.title)}</h3>
-                <p class="text-xs text-slate-500">${escapeHtml(res.subtitle)}</p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button id="btnPrevSlide" type="button" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40" ${state.currentSlideIndex === 0 ? 'disabled' : ''}>
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <span class="text-xs font-semibold text-slate-700 px-2">Slide ${state.currentSlideIndex + 1} / ${slides.length}</span>
-                <button id="btnNextSlide" type="button" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40" ${state.currentSlideIndex >= slides.length - 1 ? 'disabled' : ''}>
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-
-            <!-- Slide Canvas Preview -->
-            <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 min-h-[260px] flex flex-col justify-between shadow-md">
-              <div>
-                <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-indigo-300 mb-2">Slide ${state.currentSlideIndex + 1}</span>
-                <h4 class="text-xl sm:text-2xl font-bold mb-4">${escapeHtml(slide.title)}</h4>
-                <ul class="space-y-2 text-sm sm:text-base text-slate-200 list-disc pl-5">
-                  ${(slide.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
-                </ul>
-              </div>
-              <div class="pt-4 mt-4 border-t border-white/10 text-[11px] text-slate-400 flex justify-between">
-                <span>${escapeHtml(res.title)}</span>
-                <span>UniStudio AI</span>
-              </div>
-            </div>
-
-            <!-- Speaker Notes -->
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Speaker Notes</p>
-              <p class="text-sm text-slate-700">${escapeHtml(slide.notes || 'No speaker notes for this slide.')}</p>
-            </div>
-          </div>
-        `;
-
-        document.getElementById('btnPrevSlide')?.addEventListener('click', () => {
-          if (state.currentSlideIndex > 0) {
-            state.currentSlideIndex--;
-            renderOutput();
-          }
-        });
-        document.getElementById('btnNextSlide')?.addEventListener('click', () => {
-          if (state.currentSlideIndex < slides.length - 1) {
-            state.currentSlideIndex++;
-            renderOutput();
-          }
-        });
-      }
-
-      function renderSolver(res) {
-        els.outputContainer.innerHTML = `
-          <div class="fade-in space-y-4">
-            <div class="pb-3 border-b border-slate-200">
-              <h3 class="text-lg font-bold text-slate-900">${escapeHtml(res.title)}</h3>
-              <p class="text-xs text-slate-500 mt-1">${escapeHtml(res.subtitle)}</p>
-            </div>
-
-            <div class="space-y-3">
-              ${(res.steps || []).map((st) => `
-                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
-                  <h4 class="text-sm font-bold text-indigo-900 mb-1">${escapeHtml(st.stepTitle)}</h4>
-                  <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(st.detail)}</p>
-                </div>
-              `).join('')}
-            </div>
-
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-              <p class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1">Final Answer</p>
-              <p class="text-sm font-semibold text-emerald-950">${escapeHtml(res.finalAnswer)}</p>
-            </div>
-
-            ${res.code ? `
-              <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Verification Code</p>
-                <pre class="code-block"><code>${escapeHtml(res.code)}</code></pre>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }
-
-      // -------------------- Plain Text & Markdown Serialization --------------------
-      function serializeToText(res) {
-        if (!res) return '';
-        const lines = [];
-        if (res.type === 'cv') {
-          lines.push(res.fullName, res.role, res.contact, '', 'SUMMARY', res.summary, '', 'EDUCATION');
-          (res.education || []).forEach((e) => lines.push('- ' + e));
-          lines.push('', 'SKILLS', (res.skills || []).join(', '), '', 'PROJECTS & EXPERIENCE');
-          (res.experience || []).forEach((exp) => {
-            lines.push(exp.title);
-            (exp.bullets || []).forEach((b) => lines.push('  * ' + b));
-          });
-          return lines.join('\n');
-        }
-        if (res.type === 'quiz') {
-          lines.push(res.title, res.subtitle, '');
-          (res.questions || []).forEach((q, i) => {
-            lines.push(`${i + 1}. ${q.question}`);
-            (q.options || []).forEach((o, j) => lines.push(`   ${String.fromCharCode(65 + j)}. ${o}`));
-            lines.push(`   Answer: ${String.fromCharCode(65 + q.correctIndex)} — ${q.explanation}`, '');
-          });
-          return lines.join('\n');
-        }
-        if (res.type === 'presentation') {
-          lines.push(res.title, res.subtitle, '');
-          (res.slides || []).forEach((s, i) => {
-            lines.push(`--- Slide ${i + 1}: ${s.title} ---`);
-            (s.bullets || []).forEach((b) => lines.push('• ' + b));
-            if (s.notes) lines.push('Notes: ' + s.notes);
-            lines.push('');
-          });
-          return lines.join('\n');
-        }
-        if (res.type === 'solver') {
-          lines.push(res.title, res.subtitle, '');
-          (res.steps || []).forEach((st) => {
-            lines.push(st.stepTitle, st.detail, '');
-          });
-          lines.push('FINAL ANSWER:', res.finalAnswer);
-          if (res.code) lines.push('', 'CODE:', res.code);
-          return lines.join('\n');
-        }
-        lines.push(res.title, res.subtitle, '');
-        (res.sections || []).forEach((s) => {
-          lines.push(s.heading);
-          (s.paragraphs || []).forEach((p) => lines.push(p));
-          (s.bullets || []).forEach((b) => lines.push('• ' + b));
-          if (s.code) lines.push(s.code);
-          lines.push('');
-        });
-        if (res.examTips && res.examTips.length) {
-          lines.push('EXAM TIPS');
-          res.examTips.forEach((t) => lines.push('• ' + t));
-          lines.push('');
-        }
-        if (res.references && res.references.length) {
-          lines.push('REFERENCES');
-          res.references.forEach((r) => lines.push(r));
-        }
-        return lines.join('\n');
-      }
-
-      // -------------------- Exporters --------------------
-      function exportPDF() {
-        if (!state.currentResult) return showToast('Generate content first before exporting.');
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          return showToast('PDF library still loading. Please try again in a moment.');
-        }
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-        const text = serializeToText(state.currentResult);
-        const margin = 45;
-        const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
-        const pageHeight = doc.internal.pageSize.getHeight();
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(11);
-        const wrapped = doc.splitTextToSize(text, maxWidth);
-        let y = 55;
-        wrapped.forEach((line) => {
-          if (y > pageHeight - 50) {
-            doc.addPage();
-            y = 55;
-          }
-          doc.text(line, margin, y);
-          y += 16;
-        });
-        const filename = `${state.currentResult.type || 'unistudio'}_export.pdf`;
-        doc.save(filename);
-        showToast(`Downloaded ${filename}`);
-      }
-
-      function exportPPTX() {
-        if (!state.currentResult) return showToast('Generate content first before exporting.');
-        if (!window.PptxGenJS) {
-          return showToast('PowerPoint library still loading. Please try again.');
-        }
-        const pptx = new window.PptxGenJS();
-        const res = state.currentResult;
-
-        if (res.type === 'presentation') {
-          (res.slides || []).forEach((s) => {
-            const slide = pptx.addSlide();
-            slide.background = { color: '1E1B4B' };
-            slide.addText(s.title, { x: 0.6, y: 0.5, w: 8.8, h: 0.8, fontSize: 24, bold: true, color: 'FFFFFF' });
-            const bulletText = (s.bullets || []).map((b) => ({ text: b, options: { bullet: true, color: 'E2E8F0', fontSize: 16 } }));
-            if (bulletText.length) {
-              slide.addText(bulletText, { x: 0.6, y: 1.5, w: 8.8, h: 3.5, valign: 'top' });
-            }
-            if (s.notes) slide.addNotes(s.notes);
-          });
-        } else {
-          // Convert any document/notes/quiz/solver into clean slides
-          const titleSlide = pptx.addSlide();
-          titleSlide.background = { color: '1E1B4B' };
-          titleSlide.addText(res.title || res.fullName || 'UniStudio Export', { x: 0.7, y: 1.8, w: 8.6, h: 1.2, fontSize: 28, bold: true, color: 'FFFFFF' });
-          titleSlide.addText(res.subtitle || res.role || '', { x: 0.7, y: 3.1, w: 8.6, h: 0.6, fontSize: 16, color: 'A5B4FC' });
-
-          const textChunks = serializeToText(res).split('\n\n').filter(Boolean);
-          textChunks.slice(0, 12).forEach((chunk, idx) => {
-            const slide = pptx.addSlide();
-            slide.addText(`Section ${idx + 1}`, { x: 0.6, y: 0.4, w: 8.8, h: 0.5, fontSize: 18, bold: true, color: '1E293B' });
-            slide.addText(chunk, { x: 0.6, y: 1.1, w: 8.8, h: 4.0, fontSize: 13, color: '334155', valign: 'top' });
-          });
-        }
-
-        const filename = `${res.type || 'unistudio'}_slides.pptx`;
-        pptx.writeFile({ fileName: filename });
-        showToast(`Downloaded ${filename}`);
-      }
-
-      function exportWord() {
-        if (!state.currentResult) return showToast('Generate content first before exporting.');
-        const text = serializeToText(state.currentResult).replace(/\n/g, '<br/>');
-        const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Export</title></head><body style="font-family:Calibri,Arial,sans-serif;line-height:1.5;padding:24px;">${text}</body></html>`;
-        const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${state.currentResult.type || 'unistudio'}_document.doc`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Downloaded Word (.doc) file');
-      }
-
-      function exportMarkdown() {
-        if (!state.currentResult) return showToast('Generate content first before exporting.');
-        const text = serializeToText(state.currentResult);
-        const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${state.currentResult.type || 'unistudio'}_export.md`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Downloaded Markdown (.md) file');
-      }
-
-      function copyToClipboard() {
-        if (!state.currentResult) return showToast('Generate content first before copying.');
-        const text = serializeToText(state.currentResult);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => fallbackCopy(text));
-        } else {
-          fallbackCopy(text);
-        }
-      }
-
-      function fallbackCopy(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Copied to clipboard!');
-        } catch (e) {
-          showToast('Copy failed — please select text manually.');
-        }
-        ta.remove();
-      }
-
-      // -------------------- Event Listeners --------------------
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activeTab = btn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach((b) => {
-            if (b.dataset.tab === state.activeTab) {
-              b.className = 'tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition bg-indigo-600 text-white shadow-sm';
-            } else {
-              b.className = 'tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100';
-            }
-          });
-          renderForm();
-        });
-      });
-
-      els.btnFillSample.addEventListener('click', () => {
-        setFormValues(MODULES[state.activeTab].sample);
-        showToast('Sample inputs loaded');
-      });
-
-      els.btnBrowseFiles.addEventListener('click', () => {
-        els.fileAttachmentInput.setAttribute('accept', 'image/*,.pdf,.txt,.md,.csv,.json,.cpp,.py,.js,.html');
-        els.fileAttachmentInput.click();
-      });
-      els.btnBrowsePhoto.addEventListener('click', () => {
-        els.fileAttachmentInput.setAttribute('accept', 'image/*');
-        els.fileAttachmentInput.click();
-      });
-      els.fileAttachmentInput.addEventListener('change', (e) => {
-        handleSelectedFiles(e.target.files);
-        e.target.value = '';
-      });
-
-      els.btnClearForm.addEventListener('click', () => {
-        const cfg = MODULES[state.activeTab];
-        cfg.fields.forEach((f) => {
-          const el = document.getElementById('field_' + f.id);
-          if (el && f.type !== 'select') el.value = '';
-        });
-        state.attachments = [];
-        renderAttachments();
-      });
-
-      els.generatorForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (state.loading) return;
-        const values = getFormValues();
-
-        state.loading = true;
-        els.btnGenerate.disabled = true;
-        els.btnGenerateLabel.textContent = 'Generating...';
-
-
-
-        try {
-          const prompt = buildPrompt(state.activeTab, values);
-          const result = await callGemini(prompt, state.attachments);
-          result.type = state.activeTab;
-          result.source = 'gemini';
-
-          state.currentResult = result;
-          state.quizAnswers = {};
-          state.quizChecked = false;
-          state.currentSlideIndex = 0;
-
-          state.history.unshift({
-            id: Date.now(),
-            tab: state.activeTab,
-            title: result.title || result.fullName || 'Generated Item',
-            result
-          });
-          if (state.history.length > 15) state.history.pop();
-          els.historyBadge.textContent = String(state.history.length);
-
-          renderOutput();
-          showToast('Generated with Gemini!');
-        } catch (err) {
-          showToast('Gemini API Error: ' + (err.message || 'Check your API key'));
-        } finally {
-          state.loading = false;
-          els.btnGenerate.disabled = false;
-          updateApiStatusUI();
-        }
-      });
-
-      // Export buttons
-      document.getElementById('btnExportPdf').addEventListener('click', exportPDF);
-      document.getElementById('btnExportPptx').addEventListener('click', exportPPTX);
-      document.getElementById('btnExportDoc').addEventListener('click', exportWord);
-      document.getElementById('btnExportMd').addEventListener('click', exportMarkdown);
-      document.getElementById('btnCopy').addEventListener('click', copyToClipboard);
-
-
-
-      // Send Modal
-      els.btnSendModal.addEventListener('click', () => {
-        if (!state.currentResult) return showToast('Generate content first before sending.');
-        els.sendModal.classList.remove('hidden');
-      });
-      els.btnCloseSendModal.addEventListener('click', () => els.sendModal.classList.add('hidden'));
-      els.btnSendEmail.addEventListener('click', () => {
-        const to = encodeURIComponent(els.sendEmailTo.value.trim());
-        const subject = encodeURIComponent(state.currentResult?.title || state.currentResult?.fullName || 'UniStudio Document');
-        const body = encodeURIComponent(serializeToText(state.currentResult).slice(0, 1800));
-        window.open(`mailto:${to}?subject=${subject}&body=${body}`, '_blank');
-      });
-      els.btnSendWhatsApp.addEventListener('click', () => {
-        const text = encodeURIComponent(serializeToText(state.currentResult).slice(0, 1500));
-        window.open(`https://wa.me/?text=${text}`, '_blank');
-      });
-
-      // History Modal
-      els.btnHistory.addEventListener('click', () => {
-        if (!state.history.length) {
-          els.historyList.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">No items generated yet in this session.</p>';
-        } else {
-          els.historyList.innerHTML = state.history.map((item) => `
-            <button type="button" data-hid="${item.id}" class="history-item w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(item.title)}</p>
-                <p class="text-xs text-slate-500 uppercase">${escapeHtml(item.tab)}</p>
-              </div>
-              <span class="text-xs font-medium text-indigo-600 shrink-0">Load</span>
-            </button>
-          `).join('');
-          els.historyList.querySelectorAll('.history-item').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const found = state.history.find((h) => String(h.id) === btn.dataset.hid);
-              if (found) {
-                state.currentResult = found.result;
-                state.quizAnswers = {};
-                state.quizChecked = false;
-                state.currentSlideIndex = 0;
-                renderOutput();
-                els.historyModal.classList.add('hidden');
-                showToast('Loaded from history');
-              }
-            });
-          });
-        }
-        els.historyModal.classList.remove('hidden');
-      });
-      els.btnCloseHistoryModal.addEventListener('click', () => els.historyModal.classList.add('hidden'));
-
-      // -------------------- Init --------------------
-      updateApiStatusUI();
-      renderForm();
-      renderOutput();
-      lucide.createIcons();
-    })();
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
+    }
   </script>
-  <script data-cfasync="false" src="https://bauval.org/14/f012bf0ef1d8d3a503c1eeeccd28c656"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .prose h1, .prose h2, .prose h3 { font-weight: 700; margin-top: 1em; margin-bottom: 0.4em; }
+    .prose h1 { font-size: 1.5rem; }
+    .prose h2 { font-size: 1.25rem; }
+    .prose p { margin-bottom: 0.75em; line-height: 1.65; }
+    .prose ul, .prose ol { margin-left: 1.5em; margin-bottom: 0.75em; list-style-type: disc; }
+    .prose code { background: rgba(99, 102, 241, 0.15); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    .prose pre { background: #1e293b; color: #f8fafc; padding: 1em; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-500/30">U</div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-500 to-violet-400 bg-clip-text text-transparent">UniStudio AI</span>
+          <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-medium">● Gemini 2.5 Live</span>
+        </div>
+      </div>
+      <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Theme">
+        <span id="themeIcon">☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="max-w-5xl mx-auto w-full px-4 pt-4">
+    <div id="ad-top-banner" class="w-full min-h-[70px] rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50 flex items-center justify-center text-xs text-slate-400 overflow-hidden">
+      <!-- PASTE ADSTERRA 728x90 SCRIPT HERE -->
+      <span>Advertisement Space (728x90 Banner)</span>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-6 border-b border-slate-200 dark:border-slate-800" id="toolTabs">
+      <button onclick="selectTool('assignment')" data-tool="assignment" class="tool-btn">📝 Assignment Writer</button>
+      <button onclick="selectTool('notes')" data-tool="notes" class="tool-btn">📚 Notes & Summary</button>
+      <button onclick="selectTool('cv')" data-tool="cv" class="tool-btn">💼 CV / Resume Builder</button>
+      <button onclick="selectTool('quiz')" data-tool="quiz" class="tool-btn">🧠 Quiz & Exam Prep</button>
+      <button onclick="selectTool('ppt')" data-tool="ppt" class="tool-btn">📊 Slide Deck Maker</button>
+      <button onclick="selectTool('solver')" data-tool="solver" class="tool-btn">⚡ Homework & Code Solver</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm h-fit">
+        <div class="mb-5">
+          <h1 id="toolTitle" class="text-xl font-bold">Assignment Writer</h1>
+          <p id="toolDesc" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+        </div>
+
+        <form id="aiForm" class="space-y-4">
+          <div id="dynamicFields" class="space-y-4"></div>
+
+          <div id="imageUploadBox" class="hidden">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Upload Question Photo (Optional)</label>
+            <input type="file" id="imageInput" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 dark:file:bg-indigo-950 file:text-indigo-600 dark:file:text-indigo-400 cursor-pointer border border-slate-200 dark:border-slate-800 rounded-xl p-1.5" />
+          </div>
+
+          <button type="submit" id="generateBtn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+            <span>✨ Generate with Gemini AI</span>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+          <div id="ad-sidebar-box" class="w-full min-h-[120px] rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 flex items-center justify-center text-xs text-slate-400">
+            <!-- PASTE ADSTERRA NATIVE BANNER SCRIPT HERE -->
+            <span>Sponsored Native Widget</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[520px]">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-900/50 rounded-t-2xl">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Document Output</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="copyResult()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200/70 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition">📋 Copy</button>
+            <button onclick="downloadPDF()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white transition">📕 PDF</button>
+            <button onclick="downloadWord()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition">📘 Word</button>
+            <button onclick="downloadPPTX()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-600 hover:text-white transition">📙 PPTX</button>
+          </div>
+        </div>
+
+        <div class="p-6 flex-1 overflow-y-auto relative">
+          <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center py-16 px-4">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-3xl mb-4">🚀</div>
+            <h3 class="font-bold text-lg">Ready to Create</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mt-1">Fill in your details on the left and click Generate. Export directly as PDF, Word, or PowerPoint.</p>
+          </div>
+
+          <div id="loadingState" class="hidden h-full flex flex-col items-center justify-center text-center py-16">
+            <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+            <p class="font-semibold text-indigo-500 animate-pulse">Gemini AI is writing your content...</p>
+            <p class="text-xs text-slate-400 mt-1">This usually takes 5–10 seconds.</p>
+          </div>
+
+          <div id="resultContent" class="hidden prose dark:prose-invert max-w-none text-sm sm:text-base"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
+    UniStudio AI • Built for Students • Powered by Google Gemini
+  </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>
+
+
+
+
+
+  
+
+  
