@@ -25,7 +25,7 @@ const tools = {
         <div><label class="${labelCls}">Academic Level</label><select id="f_level" class="${inputCls}"><option>Undergraduate</option><option>Master's</option><option>College / High School</option></select></div>
         <div><label class="${labelCls}">Word Count</label><select id="f_words" class="${inputCls}"><option value="500">~500 Words</option><option value="1000" selected>~1,000 Words</option><option value="1500">~1,500 Words</option></select></div>
       </div>`,
-    buildPrompt: () => Write a comprehensive ${document.getElementById('f_level').value} level academic assignment for course "${document.getElementById('f_course').value || 'General'}" on the topic: "${document.getElementById('f_topic').value}". Target length: ~${document.getElementById('f_words').value} words. Include Introduction, clear headings, critical analysis, Conclusion, and References in ${document.getElementById('f_cite').value} style. Use clean Markdown.
+    buildPrompt: () => `Write a comprehensive ${document.getElementById('f_level').value} level academic assignment for course "${document.getElementById('f_course').value || 'General'}" on the topic: "${document.getElementById('f_topic').value}". Target length: ~${document.getElementById('f_words').value} words. Include Introduction, clear headings, critical analysis, Conclusion, and References in ${document.getElementById('f_cite').value} style. `Use clean Markdown```.
   },
   notes: {
     title: "Notes & Study Summary",
@@ -34,7 +34,7 @@ const tools = {
     fields: `
       <div><label class="${labelCls}">Paste Lecture Text or Topic *</label><textarea id="f_notes" rows="5" required placeholder="Paste chapter text or type topic..." class="${inputCls}"></textarea></div>
       <div><label class="${labelCls}">Format Style</label><select id="f_noteStyle" class="${inputCls}"><option>Key Bullet Points & Definitions</option><option>Cornell Notes Method</option><option>Quick Exam Cheat-Sheet</option></select></div>`,
-    buildPrompt: () => Create structured study notes using "${document.getElementById('f_noteStyle').value}" format based on this material (and attached image if provided). Bold key terms and add Quick Takeaways at the end:\n\n${document.getElementById('f_notes').value}
+    buildPrompt: () => `Create structured study notes using ("${document.getElementById('f_noteStyle').value}" format based on this material (and attached image if provided). Bold key terms and add Quick Takeaways at the end:\n\n${document.getElementById('f_notes').value}```)
   },
   cv: {
     title: "CV / Resume Builder",
@@ -44,7 +44,7 @@ const tools = {
       <div><label class="${labelCls}">Full Name & Contact Info *</label><input id="f_name" required placeholder="Ali Khan | ali@email.com | +92-300-0000000" class="${inputCls}"></div>
       <div><label class="${labelCls}">Target Role / Internship *</label><input id="f_role" required placeholder="e.g. Junior Software Engineer Intern" class="${inputCls}"></div>
       <div><label class="${labelCls}">Education, Skills & Projects *</label><textarea id="f_cvDetails" rows="4" required placeholder="BS CS (FAST/NUST), Python, React, Built an AI Chatbot..." class="${inputCls}"></textarea></div>`,
-    buildPrompt: () => Create a polished, ATS-optimized CV/Resume in clean Markdown for:\nName & Contact: ${document.getElementById('f_name').value}\nTarget Role: ${document.getElementById('f_role').value}\nDetails: ${document.getElementById('f_cvDetails').value}\nOrganize into Professional Summary, Education, Skills, Projects, and Experience.
+    buildPrompt: () => `Create a polished, ATS-optimized CV/Resume in clean Markdown for:\nName & Contact: ${document.getElementById('f_name').value}\nTarget Role: ${document.getElementById('f_role').value}\nDetails: ${document.getElementById('f_cvDetails').value}\nOrganize into Professional Summary, Education, Skills, Projects, and Experience.```)
   },
   quiz: {
     title: "Quiz & Exam Prep",
@@ -56,7 +56,7 @@ const tools = {
         <div><label class="${labelCls}">Questions</label><select id="f_qCount" class="${inputCls}"><option value="5">5 Questions</option><option value="10" selected>10 Questions</option><option value="15">15 Questions</option></select></div>
         <div><label class="${labelCls}">Difficulty</label><select id="f_qDiff" class="${inputCls}"><option>Medium</option><option>Easy</option><option>Hard</option></select></div>
       </div>`,
-    buildPrompt: () => Generate a ${document.getElementById('f_qCount').value}-question practice exam (${document.getElementById('f_qDiff').value} difficulty) on "${document.getElementById('f_quizTopic').value}". Include MCQs (A, B, C, D) and 2 Short Questions, with the complete Answer Key at the bottom.
+    buildPrompt: () => `Generate a ${document.getElementById('f_qCount').value}-question practice exam (${document.getElementById('f_qDiff').value} difficulty) on "${document.getElementById('f_quizTopic').value}". Include MCQs (A, B, C, D) and 2 Short Questions, with the complete Answer Key at the bottom.```)
   },
   ppt: {
     title: "Slide Deck Maker",
@@ -65,7 +65,7 @@ const tools = {
     fields: `
       <div><label class="${labelCls}">Presentation Topic *</label><input id="f_pptTopic" required placeholder="e.g. Renewable Energy Future in Pakistan" class="${inputCls}"></div>
       <div><label class="${labelCls}">Number of Slides</label><select id="f_slides" class="${inputCls}"><option value="6">6 Slides</option><option value="8" selected>8 Slides</option><option value="10">10 Slides</option></select></div>`,
-    buildPrompt: () => Create a ${document.getElementById('f_slides').value}-slide university presentation on "${document.getElementById('f_pptTopic').value}". Format EACH slide starting with "## Slide X: [Slide Title]" followed by 3–4 concise bullet points.
+    buildPrompt: () => `Create a ${document.getElementById('f_slides').value}-slide university presentation on "${document.getElementById('f_pptTopic').value}". Format EACH slide starting with "## Slide X: [Slide Title]" followed by 3–4 concise bullet points.```)
   },
   solver: {
     title: "Homework & Code Solver",
@@ -73,7 +73,7 @@ const tools = {
     showImage: true,
     fields: `
       <div><label class="${labelCls}">Question or Code Snippet *</label><textarea id="f_problem" rows="5" required placeholder="Paste your math problem, circuit question, or buggy code..." class="${inputCls}"></textarea></div>`,
-    buildPrompt: () => Solve the following academic or programming problem step-by-step. Explain the logic clearly:\n\n${document.getElementById('f_problem').value}
+    buildPrompt: () => `Solve the following academic or programming problem step-by-step. Explain the logic clearly:\n\n${document.getElementById('f_problem').value}```)
   }
 };
 function selectTool(toolKey) {
