@@ -1,4 +1,4 @@
-const WORKER_URL = "https:" + "//" + "unistudio-api.ia2782345.workers.dev"; without a shortened URL).
+const WORKER_URL = "https:" + "//" + "unistudio-api.ia2782345.workers.dev"; 
 let currentTool = 'assignment';
 let rawMarkdown = '';
 
