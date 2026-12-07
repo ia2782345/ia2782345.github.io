@@ -1,4 +1,4 @@
-const WORKER_URL = "https://unistudio-api.ia2782345.workers.dev";
+const WORKER_URL = "https://unstudio-api.ia2782345.workers.dev/";
 const ADSTERRA_SMARTLINK = "";
 const SMARTLINK_COOLDOWN_MS = 180000;
 
