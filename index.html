@@ -3,262 +3,217 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UniStudio AI — Smart Academic & Career Workspace</title>
- <script>
-    const proto = "https:" + "//";
-    [
-      proto + "cdn." + "tailwindcss.com",
-      proto + "cdn." + "jsdelivr.net/npm/marked/marked.min.js",
-      proto + "cdnjs.cloudflare" + ".com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js",
-      proto + "cdn." + "jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"
-    ].forEach(u => document.write('<scr' + 'ipt src="' + u + '"></scr' + 'ipt>'));
-  </script>
+  <title>UniStudio AI — Student Academic & Career Productivity Suite</title>
+  <meta name="description" content="Free AI productivity suite for university students: Assignment Writer, Lecture Notes Summarizer, ATS CV Builder, Quiz Prep, Slide Deck Maker, and Homework & Code Solver." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
     };
   </script>
+
+  <!-- Cloudflare cdnjs Libraries (marked.js & html2pdf.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- PptxGenJS (Hosted on unpkg since PptxGenJS is not on cdnjs; can also be self-hosted in /libs/pptxgen.bundle.js) -->
+  <script src="https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
   <style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .prose h1, .prose h2, .prose h3 { font-weight: 700; margin-top: 1em; margin-bottom: 0.4em; }
-    .prose h1 { font-size: 1.5rem; }
-    .prose h2 { font-size: 1.25rem; }
-    .prose p { margin-bottom: 0.75em; line-height: 1.65; }
-    .prose ul, .prose ol { margin-left: 1.5em; margin-bottom: 0.75em; list-style-type: disc; }
-    .prose code { background: rgba(99, 102, 241, 0.15); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
-    .prose pre { background: #1e293b; color: #f8fafc; padding: 1em; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; }
+    /* Clean Markdown Output Styling */
+    .prose-output h1 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0 0.5rem; }
+    .prose-output h2 { font-size: 1.25rem; font-weight: 700; margin: 1rem 0 0.4rem; border-bottom: 1px solid rgba(148,163,184,0.25); padding-bottom: 0.25rem; }
+    .prose-output h3 { font-size: 1.1rem; font-weight: 600; margin: 0.85rem 0 0.35rem; }
+    .prose-output p { margin-bottom: 0.75rem; line-height: 1.65; }
+    .prose-output ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    .prose-output ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    .prose-output li { margin-bottom: 0.3rem; }
+    .prose-output pre { background: #0f172a; color: #e2e8f0; padding: 0.85rem; border-radius: 0.5rem; overflow-x: auto; margin: 0.75rem 0; font-size: 0.875rem; }
+    .prose-output code { background: rgba(99,102,241,0.15); padding: 0.15rem 0.35rem; border-radius: 0.25rem; font-size: 0.875rem; }
+    .prose-output pre code { background: transparent; padding: 0; }
+    .prose-output blockquote { border-left: 3px solid #6366f1; padding-left: 0.85rem; opacity: 0.85; margin: 0.75rem 0; }
+    .prose-output table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
+    .prose-output th, .prose-output td { border: 1px solid rgba(148,163,184,0.3); padding: 0.5rem; text-align: left; }
+    .prose-output th { background: rgba(99,102,241,0.12); font-weight: 600; }
   </style>
 </head>
+
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
 
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-500/30">U</div>
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-brand-600 text-white font-bold flex items-center justify-center text-lg shadow">U</div>
         <div>
-          <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-500 to-violet-400 bg-clip-text text-transparent">UniStudio AI</span>
-          <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-medium">● Gemini 2.5 Live</span>
+          <span class="font-bold text-lg tracking-tight">UniStudio <span class="text-brand-500">AI</span></span>
+          <span class="hidden sm:inline-block text-xs ml-2 px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 font-medium">Student Suite</span>
         </div>
       </div>
-      <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Theme">
-        <span id="themeIcon">☀️</span>
-      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="history-toggle-btn" type="button" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5">
+          <span>History</span>
+          <span id="history-count" class="text-xs px-1.5 py-0.2 rounded-full bg-brand-600 text-white">0</span>
+        </button>
+        <button id="theme-toggle" type="button" aria-label="Toggle Theme" class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <div class="max-w-5xl mx-auto w-full px-4 pt-4">
-    <div id="ad-top-banner" class="w-full min-h-[70px] rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50 flex items-center justify-center text-xs text-slate-400 overflow-hidden">
-      <!-- PASTE ADSTERRA 728x90 SCRIPT HERE -->
-      <span>Advertisement Space (728x90 Banner)</span>
+  <!-- Adsterra Top 728x90 Leaderboard Banner -->
+  <div class="max-w-7xl mx-auto w-full px-4 pt-4 flex justify-center">
+    <div id="ad-top-banner" class="w-full max-w-[728px] min-h-[90px] rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-900/60 flex items-center justify-center text-xs text-slate-400 overflow-hidden">
+      <!-- PASTE YOUR ADSTERRA 728x90 BANNER SCRIPT HERE -->
+      <span>Advertisement · 728×90</span>
     </div>
   </div>
 
-  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
-    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-6 border-b border-slate-200 dark:border-slate-800" id="toolTabs">
-      <button onclick="selectTool('assignment')" data-tool="assignment" class="tool-btn">📝 Assignment Writer</button>
-      <button onclick="selectTool('notes')" data-tool="notes" class="tool-btn">📚 Notes & Summary</button>
-      <button onclick="selectTool('cv')" data-tool="cv" class="tool-btn">💼 CV / Resume Builder</button>
-      <button onclick="selectTool('quiz')" data-tool="quiz" class="tool-btn">🧠 Quiz & Exam Prep</button>
-      <button onclick="selectTool('ppt')" data-tool="ppt" class="tool-btn">📊 Slide Deck Maker</button>
-      <button onclick="selectTool('solver')" data-tool="solver" class="tool-btn">⚡ Homework & Code Solver</button>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm h-fit">
-        <div class="mb-5">
-          <h1 id="toolTitle" class="text-xl font-bold">Assignment Writer</h1>
-          <p id="toolDesc" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
-        </div>
-
-        <form id="aiForm" class="space-y-4">
-          <div id="dynamicFields" class="space-y-4"></div>
-
-          <div id="imageUploadBox" class="hidden">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Upload Question Photo (Optional)</label>
-            <input type="file" id="imageInput" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 dark:file:bg-indigo-950 file:text-indigo-600 dark:file:text-indigo-400 cursor-pointer border border-slate-200 dark:border-slate-800 rounded-xl p-1.5" />
-          </div>
-
-          <button type="submit" id="generateBtn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
-            <span>✨ Generate with Gemini AI</span>
-          </button>
-        </form>
-
-        <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
-          <div id="ad-sidebar-box" class="w-full min-h-[120px] rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 flex items-center justify-center text-xs text-slate-400">
-            <!-- PASTE ADSTERRA NATIVE BANNER SCRIPT HERE -->
-            <span>Sponsored Native Widget</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[520px]">
-        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-900/50 rounded-t-2xl">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Document Output</span>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="copyResult()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200/70 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition">📋 Copy</button>
-            <button onclick="downloadPDF()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white transition">📕 PDF</button>
-            <button onclick="downloadWord()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition">📘 Word</button>
-            <button onclick="downloadPPTX()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-600 hover:text-white transition">📙 PPTX</button>
-          </div>
-        </div>
-
-        <div class="p-6 flex-1 overflow-y-auto relative">
-          <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center py-16 px-4">
-            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-3xl mb-4">🚀</div>
-            <h3 class="font-bold text-lg">Ready to Create</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mt-1">Fill in your details on the left and click Generate. Export directly as PDF, Word, or PowerPoint.</p>
-          </div>
-
-          <div id="loadingState" class="hidden h-full flex flex-col items-center justify-center text-center py-16">
-            <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
-            <p class="font-semibold text-indigo-500 animate-pulse">Gemini AI is writing your content...</p>
-            <p class="text-xs text-slate-400 mt-1">This usually takes 5–10 seconds.</p>
-          </div>
-
-          <div id="resultContent" class="hidden prose dark:prose-invert max-w-none text-sm sm:text-base"></div>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
-    UniStudio AI • Built for Students • Powered by Google Gemini
-  </footer>
-<!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UniStudio AI — Smart Academic & Career Workspace</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://cloudflare.com"></script>
-  <script src="https://jsdelivr.net"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
-    }
-  </script>
-  <style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .prose h1, .prose h2, .prose h3 { font-weight: 700; margin-top: 1em; margin-bottom: 0.4em; }
-    .prose h1 { font-size: 1.5rem; }
-    .prose h2 { font-size: 1.25rem; }
-    .prose p { margin-bottom: 0.75em; line-height: 1.65; }
-    .prose ul, .prose ol { margin-left: 1.5em; margin-bottom: 0.75em; list-style-type: disc; }
-    .prose code { background: rgba(99, 102, 241, 0.15); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
-    .prose pre { background: #1e293b; color: #f8fafc; padding: 1em; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; }
-  </style>
-</head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
-
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-500/30">U</div>
-        <div>
-          <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-500 to-violet-400 bg-clip-text text-transparent">UniStudio AI</span>
-          <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-medium">● Gemini 2.5 Live</span>
-        </div>
-      </div>
-      <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Theme">
-        <span id="themeIcon">☀️</span>
+  <!-- Tool Navigation Tabs -->
+  <nav class="max-w-7xl mx-auto w-full px-4 pt-4">
+    <div id="tool-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      <button data-tool="assignment" class="tool-tab active px-3 py-2.5 rounded-xl text-sm font-semibold border transition text-left bg-brand-600 text-white border-brand-600 shadow-sm">
+        📝 Assignment Writer
+      </button>
+      <button data-tool="notes" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+        📚 Notes & Summary
+      </button>
+      <button data-tool="cv" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+        💼 CV Builder
+      </button>
+      <button data-tool="quiz" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+        🧠 Quiz & Exam Prep
+      </button>
+      <button data-tool="slides" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+        📊 Slide Deck Maker
+      </button>
+      <button data-tool="solver" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+        💻 Homework & Code
       </button>
     </div>
-  </header>
+  </nav>
 
-  <div class="max-w-5xl mx-auto w-full px-4 pt-4">
-    <div id="ad-top-banner" class="w-full min-h-[70px] rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50 flex items-center justify-center text-xs text-slate-400 overflow-hidden">
-      <!-- PASTE ADSTERRA 728x90 SCRIPT HERE -->
-      <span>Advertisement Space (728x90 Banner)</span>
-    </div>
-  </div>
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
-    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-6 border-b border-slate-200 dark:border-slate-800" id="toolTabs">
-      <button onclick="selectTool('assignment')" data-tool="assignment" class="tool-btn">📝 Assignment Writer</button>
-      <button onclick="selectTool('notes')" data-tool="notes" class="tool-btn">📚 Notes & Summary</button>
-      <button onclick="selectTool('cv')" data-tool="cv" class="tool-btn">💼 CV / Resume Builder</button>
-      <button onclick="selectTool('quiz')" data-tool="quiz" class="tool-btn">🧠 Quiz & Exam Prep</button>
-      <button onclick="selectTool('ppt')" data-tool="ppt" class="tool-btn">📊 Slide Deck Maker</button>
-      <button onclick="selectTool('solver')" data-tool="solver" class="tool-btn">⚡ Homework & Code Solver</button>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm h-fit">
-        <div class="mb-5">
-          <h1 id="toolTitle" class="text-xl font-bold">Assignment Writer</h1>
-          <p id="toolDesc" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+    <!-- Left Column: Dynamic Form + Sidebar Ad -->
+    <section class="lg:col-span-5 space-y-5">
+      <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="mb-4">
+          <h1 id="tool-title" class="text-xl font-bold">Assignment Writer</h1>
+          <p id="tool-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Generate structured academic essays, reports, and literature reviews.</p>
         </div>
 
-        <form id="aiForm" class="space-y-4">
-          <div id="dynamicFields" class="space-y-4"></div>
+        <form id="tool-form" class="space-y-4">
+          <!-- Dynamic Fields Injected Here by app.js -->
+          <div id="dynamic-fields" class="space-y-3.5"></div>
 
-          <div id="imageUploadBox" class="hidden">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Upload Question Photo (Optional)</label>
-            <input type="file" id="imageInput" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 dark:file:bg-indigo-950 file:text-indigo-600 dark:file:text-indigo-400 cursor-pointer border border-slate-200 dark:border-slate-800 rounded-xl p-1.5" />
+          <!-- Tone / Humanize Selector -->
+          <div>
+            <label for="tone-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+              Writing Tone / Style
+            </label>
+            <select id="tone-select" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Academic & Formal">Academic & Formal (University Standard)</option>
+              <option value="Natural & Humanized">Natural & Humanized (Clear, Non-Robotic Flow)</option>
+              <option value="Simple & Beginner-Friendly">Simple & Clear (Easy to Study)</option>
+              <option value="Executive & Professional">Executive & Professional (Career / Concise)</option>
+            </select>
           </div>
 
-          <button type="submit" id="generateBtn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
-            <span>✨ Generate with Gemini AI</span>
+          <button id="generate-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow transition flex items-center justify-center gap-2 disabled:opacity-50">
+            <span id="btn-text">Generate with UniStudio AI</span>
           </button>
         </form>
-
-        <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
-          <div id="ad-sidebar-box" class="w-full min-h-[120px] rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 flex items-center justify-center text-xs text-slate-400">
-            <!-- PASTE ADSTERRA NATIVE BANNER SCRIPT HERE -->
-            <span>Sponsored Native Widget</span>
-          </div>
-        </div>
       </div>
 
-      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[520px]">
-        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-900/50 rounded-t-2xl">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Document Output</span>
+      <!-- Adsterra Sidebar 300x250 Box -->
+      <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-center">
+        <div id="ad-sidebar-box" class="w-[300px] min-h-[250px] rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-800/40 flex items-center justify-center text-xs text-slate-400 overflow-hidden">
+          <!-- PASTE YOUR ADSTERRA 300x250 BANNER SCRIPT HERE -->
+          <span>Advertisement · 300×250</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Output Panel + Exports + Native Ad -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+      <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex-1 flex flex-col">
+
+        <!-- Output Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Output</span>
+            <span id="word-counter">0 words · 0 chars</span>
+          </div>
+
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="copyResult()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200/70 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition">📋 Copy</button>
-            <button onclick="downloadPDF()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white transition">📕 PDF</button>
-            <button onclick="downloadWord()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition">📘 Word</button>
-            <button onclick="downloadPPTX()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-600 hover:text-white transition">📙 PPTX</button>
+            <button id="copy-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+              📋 Copy
+            </button>
+            <button id="pdf-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+              📄 PDF
+            </button>
+            <button id="word-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+              📝 Word (.doc)
+            </button>
+            <button id="pptx-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-brand-600/10 text-brand-600 dark:text-brand-400 border border-brand-500/30 hover:bg-brand-600/20">
+              📊 PPTX
+            </button>
           </div>
         </div>
 
-        <div class="p-6 flex-1 overflow-y-auto relative">
-          <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center py-16 px-4">
-            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-3xl mb-4">🚀</div>
-            <h3 class="font-bold text-lg">Ready to Create</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mt-1">Fill in your details on the left and click Generate. Export directly as PDF, Word, or PowerPoint.</p>
+        <!-- Output Container -->
+        <div id="output-container" class="prose-output flex-1 min-h-[380px] max-h-[650px] overflow-y-auto pr-1 text-sm sm:text-base">
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 py-16">
+            <p class="text-base font-medium text-slate-500 dark:text-slate-300">Ready when you are</p>
+            <p class="text-xs mt-1 max-w-sm">Choose a tool tab, enter your topic or upload notes/code, and click Generate.</p>
           </div>
-
-          <div id="loadingState" class="hidden h-full flex flex-col items-center justify-center text-center py-16">
-            <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
-            <p class="font-semibold text-indigo-500 animate-pulse">Gemini AI is writing your content...</p>
-            <p class="text-xs text-slate-400 mt-1">This usually takes 5–10 seconds.</p>
-          </div>
-
-          <div id="resultContent" class="hidden prose dark:prose-invert max-w-none text-sm sm:text-base"></div>
         </div>
       </div>
-    </div>
+
+      <!-- Adsterra Native Banner Container (High CTR Below Output) -->
+      <div id="ad-native-banner" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 min-h-[110px] flex items-center justify-center text-xs text-slate-400">
+        <!-- PASTE YOUR ADSTERRA NATIVE BANNER CONTAINER + SCRIPT HERE -->
+        <span>Recommended Student Resources · Native Ad Slot</span>
+      </div>
+    </section>
   </main>
 
-  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
-    UniStudio AI • Built for Students • Powered by Google Gemini
-  </footer>
+  <!-- Slide-over History Drawer -->
+  <div id="history-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="history-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-5 flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <h2 class="font-bold text-base">Recent Generations (Last 5)</h2>
+        <div class="flex items-center gap-2">
+          <button id="clear-history-btn" type="button" class="text-xs text-red-500 hover:underline">Clear All</button>
+          <button id="close-history-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+      </div>
+      <div id="history-list" class="flex-1 overflow-y-auto py-3 space-y-3"></div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-lg"></div>
 
   <script src="app.js"></script>
 </body>
 </html>
-
-
-
-
-
-  
-
-  
