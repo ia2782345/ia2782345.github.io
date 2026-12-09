@@ -1,15 +1,23 @@
 module.exports = async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") {
     return res.status(200).json({ status: "UniStudio API Live" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
-    return res.status(500).json({ error: { message: "GEMINI_API_KEY missing in Vercel" } });
+    return res.status(200).json({
+      candidates: [{ content: { parts: [{ text: "ERROR: GEMINI_API_KEY is missing in Vercel Environment Variables." }] } }]
+    });
   }
 
   try {
-    const { prompt, imageBase64, mimeType } = req.body || {};
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+    const { prompt, imageBase64, mimeType } = body;
     const parts = [{ text: prompt || "Hello" }];
 
     if (imageBase64 && mimeType) {
@@ -19,13 +27,13 @@ module.exports = async function handler(req, res) {
     }
 
     const models = [
-      "gemini-3-flash-preview",
-      "gemini-3.1-flash-lite-preview",
-      "gemini-2.5-flash"
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-4-hydrogen",
+      "gemini-3.1-flash-lite"
     ];
 
-    let lastStatus = 500;
-    let lastData = null;
+    const errors = [];
 
     for (const model of models) {
       const geminiRes = await fetch(
@@ -38,19 +46,23 @@ module.exports = async function handler(req, res) {
       );
 
       const data = await geminiRes.json();
-      if (geminiRes.ok) {
+      if (geminiRes.ok && data.candidates) {
         return res.status(200).json(data);
       }
 
-      lastStatus = geminiRes.status;
-      lastData = data;
-      if (geminiRes.status !== 404) {
-        break;
-      }
+      errors.push(`${model} (${geminiRes.status}): ${data?.error?.message || JSON.stringify(data)}`);
     }
 
-    return res.status(lastStatus).json(lastData);
+    return res.status(200).json({
+      candidates: [{
+        content: {
+          parts: [{ text: "GEMINI API DIAGNOSTIC:\n\n" + errors.join("\n\n") }]
+        }
+      }]
+    });
   } catch (err) {
-    return res.status(500).json({ error: { message: err.message } });
+    return res.status(200).json({
+      candidates: [{ content: { parts: [{ text: "SERVER ERROR: " + err.message }] } }]
+    });
   }
 };
