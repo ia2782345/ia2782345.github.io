@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
 
   if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") {
-    return res.status(200).json({ status: "UniStudio API Live" });
+    return res.status(200).json({ status: "UniStudio API Live", models: ["gemini-3.5-flash-lite", "gemini-2.5-flash"] });
   }
 
   const keys = getShuffledKeys();
