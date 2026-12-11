@@ -96,7 +96,7 @@ const TOOLS = {
   },
 
   slides: {
-    title: "Slide Deck Maker",
+    title: "Slide Maker",
     subtitle: "Generate a full presentation outline ready to download directly as .PPTX.",
     fields: [
       { id: "pptTopic", label: "Presentation Topic *", type: "text", placeholder: "e.g., Cloud Computing Architecture: IaaS, PaaS, SaaS", required: true },
