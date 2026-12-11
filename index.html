@@ -15,10 +15,11 @@
         extend: {
           colors: {
             brand: {
-              50: '#eef2ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca'
+              50: '#ecfeff',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490'
             }
           }
         }
@@ -34,42 +35,68 @@
   <script src="https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 
   <style>
+    /* Ocean Abyss & Light Aqua Background */
+    body.ocean-bg {
+      background: radial-gradient(circle at 20% 15%, #e0f2fe 0%, #bae6fd 45%, #e0f7fa 100%);
+    }
+    html.dark body.ocean-bg {
+      background: radial-gradient(circle at 20% 15%, #072138 0%, #041122 50%, #020813 100%);
+    }
+
+    /* Interactive Water Ripple Canvas */
+    #water-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 2;
+    }
+
     .prose-output h1 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0 0.5rem; }
-    .prose-output h2 { font-size: 1.25rem; font-weight: 700; margin: 1rem 0 0.4rem; border-bottom: 1px solid rgba(148,163,184,0.25); padding-bottom: 0.25rem; }
+    .prose-output h2 { font-size: 1.25rem; font-weight: 700; margin: 1rem 0 0.4rem; border-bottom: 1px solid rgba(56,189,248,0.25); padding-bottom: 0.25rem; }
     .prose-output h3 { font-size: 1.1rem; font-weight: 600; margin: 0.85rem 0 0.35rem; }
     .prose-output p { margin-bottom: 0.75rem; line-height: 1.65; }
     .prose-output ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
     .prose-output ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
     .prose-output li { margin-bottom: 0.3rem; }
-    .prose-output pre { background: #0f172a; color: #e2e8f0; padding: 0.85rem; border-radius: 0.5rem; overflow-x: auto; margin: 0.75rem 0; font-size: 0.875rem; }
-    .prose-output code { background: rgba(99,102,241,0.15); padding: 0.15rem 0.35rem; border-radius: 0.25rem; font-size: 0.875rem; }
+    .prose-output pre { background: #031122; color: #e0f2fe; padding: 0.85rem; border-radius: 0.5rem; overflow-x: auto; margin: 0.75rem 0; font-size: 0.875rem; border: 1px solid rgba(34,211,238,0.2); }
+    .prose-output code { background: rgba(6,182,212,0.16); padding: 0.15rem 0.35rem; border-radius: 0.25rem; font-size: 0.875rem; }
     .prose-output pre code { background: transparent; padding: 0; }
-    .prose-output blockquote { border-left: 3px solid #6366f1; padding-left: 0.85rem; opacity: 0.85; margin: 0.75rem 0; }
+    .prose-output blockquote { border-left: 3px solid #06b6d4; padding-left: 0.85rem; opacity: 0.9; margin: 0.75rem 0; }
     .prose-output table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
-    .prose-output th, .prose-output td { border: 1px solid rgba(148,163,184,0.3); padding: 0.5rem; text-align: left; }
-    .prose-output th { background: rgba(99,102,241,0.12); font-weight: 600; }
+    .prose-output th, .prose-output td { border: 1px solid rgba(56,189,248,0.3); padding: 0.5rem; text-align: left; }
+    .prose-output th { background: rgba(6,182,212,0.14); font-weight: 600; }
   </style>
 </head>
 
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+<body class="ocean-bg text-slate-900 dark:text-sky-50 min-h-screen transition-colors duration-300 flex flex-col">
+
+  <!-- Interactive Touch & Click Water Ripple Layer -->
+  <canvas id="water-canvas"></canvas>
 
   <!-- Top Navbar -->
-  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+  <header class="app-layer sticky top-0 z-30 border-b border-sky-200/70 dark:border-cyan-900/50 bg-white/75 dark:bg-slate-950/70 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-lg bg-brand-600 text-white font-bold flex items-center justify-center text-lg shadow">U</div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white font-bold flex items-center justify-center text-lg shadow-lg shadow-cyan-500/25">U</div>
         <div>
-          <span class="font-bold text-lg tracking-tight">UniStudio <span class="text-brand-500">AI</span></span>
-          <span class="hidden sm:inline-block text-xs ml-2 px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 font-medium">Student Suite</span>
+          <span class="font-bold text-lg tracking-tight">UniStudio <span class="text-cyan-600 dark:text-cyan-400">AI</span></span>
+          <span class="hidden sm:inline-block text-xs ml-2 px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 font-medium">Student Suite</span>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="history-toggle-btn" type="button" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5">
+        <button id="history-toggle-btn" type="button" class="px-3 py-1.5 text-sm rounded-xl border border-sky-300/70 dark:border-cyan-800/60 bg-white/60 dark:bg-slate-900/60 hover:border-cyan-400 transition flex items-center gap-1.5 backdrop-blur-sm">
           <span>History</span>
-          <span id="history-count" class="text-xs px-1.5 py-0.2 rounded-full bg-brand-600 text-white">0</span>
+          <span id="history-count" class="text-xs px-1.5 py-0.2 rounded-full bg-cyan-600 text-white">0</span>
         </button>
-        <button id="theme-toggle" type="button" aria-label="Toggle Theme" class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm">
+        <button id="theme-toggle" type="button" aria-label="Toggle Theme" class="p-2 rounded-xl border border-sky-300/70 dark:border-cyan-800/60 bg-white/60 dark:bg-slate-900/60 hover:border-cyan-400 transition text-sm backdrop-blur-sm">
           <span id="theme-icon">☀️</span>
         </button>
       </div>
@@ -77,8 +104,8 @@
   </header>
 
   <!-- Adsterra 728x90 Top Leaderboard Banner -->
-  <div class="max-w-7xl mx-auto w-full px-4 pt-4 flex justify-center">
-    <div id="ad-top-banner" class="w-full max-w-[728px] min-h-[90px] rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-900/60 flex items-center justify-center text-xs text-slate-400 overflow-hidden">
+  <div class="app-layer max-w-7xl mx-auto w-full px-4 pt-4 flex justify-center">
+    <div id="ad-top-banner" class="w-full max-w-[728px] min-h-[90px] rounded-xl border border-dashed border-sky-300/70 dark:border-cyan-900/50 bg-white/50 dark:bg-slate-950/50 backdrop-blur-sm flex items-center justify-center text-xs text-slate-400 overflow-hidden">
       <script>
         atOptions = {
           'key' : 'e428e92036a915453af373498ab00cc4',
@@ -93,38 +120,38 @@
   </div>
 
   <!-- Tool Navigation Tabs -->
-  <nav class="max-w-7xl mx-auto w-full px-4 pt-4">
+  <nav class="app-layer max-w-7xl mx-auto w-full px-4 pt-4">
     <div id="tool-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-      <button type="button" data-tool="assignment" class="tool-tab active px-3 py-2.5 rounded-xl text-sm font-semibold border transition text-left bg-brand-600 text-white border-brand-600 shadow-sm">
+      <button type="button" data-tool="assignment" class="tool-tab active px-3 py-2.5 rounded-xl text-sm font-semibold border transition text-left bg-gradient-to-r from-cyan-500 to-blue-600 text-white border-cyan-400/50 shadow-md shadow-cyan-500/20">
         📝 Assignment Writer
       </button>
-      <button type="button" data-tool="notes" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+      <button type="button" data-tool="notes" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-sky-200/80 dark:border-cyan-900/60 bg-white/75 dark:bg-slate-900/65 backdrop-blur-md hover:border-cyan-400 transition text-left">
         📚 Notes & Summary
       </button>
-      <button type="button" data-tool="cv" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+      <button type="button" data-tool="cv" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-sky-200/80 dark:border-cyan-900/60 bg-white/75 dark:bg-slate-900/65 backdrop-blur-md hover:border-cyan-400 transition text-left">
         💼 CV Builder
       </button>
-      <button type="button" data-tool="quiz" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+      <button type="button" data-tool="quiz" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-sky-200/80 dark:border-cyan-900/60 bg-white/75 dark:bg-slate-900/65 backdrop-blur-md hover:border-cyan-400 transition text-left">
         🧠 Quiz & Exam Prep
       </button>
-      <button type="button" data-tool="slides" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+      <button type="button" data-tool="slides" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-sky-200/80 dark:border-cyan-900/60 bg-white/75 dark:bg-slate-900/65 backdrop-blur-md hover:border-cyan-400 transition text-left">
         📊 Slide Maker
       </button>
-      <button type="button" data-tool="solver" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left">
+      <button type="button" data-tool="solver" class="tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-sky-200/80 dark:border-cyan-900/60 bg-white/75 dark:bg-slate-900/65 backdrop-blur-md hover:border-cyan-400 transition text-left">
         💻 Homework & Code
       </button>
     </div>
   </nav>
 
   <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <main class="app-layer max-w-7xl mx-auto w-full px-4 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
     <!-- Left Column: Dynamic Form + 300x250 Box Ad -->
     <section class="lg:col-span-5 space-y-5">
-      <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="p-5 rounded-2xl bg-white/80 dark:bg-slate-950/65 backdrop-blur-md border border-sky-200/80 dark:border-cyan-900/50 shadow-xl shadow-cyan-950/20">
         <div class="mb-4">
-          <h1 id="tool-title" class="text-xl font-bold">Assignment Writer</h1>
-          <p id="tool-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Generate structured university essays, reports, and literature reviews.</p>
+          <h1 id="tool-title" class="text-xl font-bold text-slate-900 dark:text-cyan-50">Assignment Writer</h1>
+          <p id="tool-subtitle" class="text-sm text-slate-600 dark:text-cyan-200/70 mt-0.5">Generate structured university essays, reports, and literature reviews.</p>
         </div>
 
         <form id="tool-form" class="space-y-4">
@@ -133,10 +160,10 @@
 
           <!-- Tone / Humanize Selector -->
           <div>
-            <label for="tone-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            <label for="tone-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-cyan-300/75 mb-1">
               Writing Tone / Style
             </label>
-            <select id="tone-select" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <select id="tone-select" class="w-full rounded-xl border border-sky-300/80 dark:border-cyan-800/60 bg-white/90 dark:bg-slate-900/80 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
               <option value="Academic & Formal">Academic & Formal (University Standard)</option>
               <option value="Natural & Humanized">Natural & Humanized (Clear, Non-Robotic Flow)</option>
               <option value="Simple & Beginner-Friendly">Simple & Clear (Easy to Study)</option>
@@ -144,15 +171,15 @@
             </select>
           </div>
 
-          <button id="generate-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow transition flex items-center justify-center gap-2 disabled:opacity-50">
+          <button id="generate-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 transition flex items-center justify-center gap-2 disabled:opacity-50">
             <span id="btn-text">Generate with UniStudio AI</span>
           </button>
         </form>
       </div>
 
       <!-- Adsterra 300x250 Sidebar Box -->
-      <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-center">
-        <div id="ad-sidebar-box" class="w-[300px] min-h-[250px] rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-800/40 flex items-center justify-center text-xs text-slate-400 overflow-hidden">
+      <div class="p-3 rounded-2xl bg-white/75 dark:bg-slate-950/60 backdrop-blur-md border border-sky-200/80 dark:border-cyan-900/50 flex justify-center">
+        <div id="ad-sidebar-box" class="w-[300px] min-h-[250px] rounded-xl border border-dashed border-sky-300/70 dark:border-cyan-900/50 bg-sky-50/50 dark:bg-slate-900/40 flex items-center justify-center text-xs text-slate-400 overflow-hidden">
           <!-- PASTE YOUR ADSTERRA 300x250 BANNER CODE HERE WHEN READY -->
         </div>
       </div>
@@ -160,26 +187,26 @@
 
     <!-- Right Column: Output Panel + Exports + Native Banner -->
     <section class="lg:col-span-7 flex flex-col gap-5">
-      <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex-1 flex flex-col">
+      <div class="p-5 rounded-2xl bg-white/80 dark:bg-slate-950/65 backdrop-blur-md border border-sky-200/80 dark:border-cyan-900/50 shadow-xl shadow-cyan-950/20 flex-1 flex flex-col">
 
         <!-- Output Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
-          <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-            <span class="font-semibold text-slate-700 dark:text-slate-200">Output</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-sky-200/70 dark:border-cyan-900/50">
+          <div class="flex items-center gap-3 text-xs text-slate-600 dark:text-cyan-300/75">
+            <span class="font-semibold text-slate-800 dark:text-cyan-100">Output</span>
             <span id="word-counter">0 words · 0 chars</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="copy-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button id="copy-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-sky-300/70 dark:border-cyan-800/60 bg-white/60 dark:bg-slate-900/60 hover:border-cyan-400 transition">
               📋 Copy
             </button>
-            <button id="pdf-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button id="pdf-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-sky-300/70 dark:border-cyan-800/60 bg-white/60 dark:bg-slate-900/60 hover:border-cyan-400 transition">
               📄 PDF
             </button>
-            <button id="word-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button id="word-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-sky-300/70 dark:border-cyan-800/60 bg-white/60 dark:bg-slate-900/60 hover:border-cyan-400 transition">
               📝 Word (.doc)
             </button>
-            <button id="pptx-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-brand-600/10 text-brand-600 dark:text-brand-400 border border-brand-500/30 hover:bg-brand-600/20">
+            <button id="pptx-btn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/25 transition">
               📊 PPTX
             </button>
           </div>
@@ -187,15 +214,15 @@
 
         <!-- Output Container -->
         <div id="output-container" class="prose-output flex-1 min-h-[380px] max-h-[650px] overflow-y-auto pr-1 text-sm sm:text-base">
-          <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 py-16">
-            <p class="text-base font-medium text-slate-500 dark:text-slate-300">Ready when you are</p>
-            <p class="text-xs mt-1 max-w-sm">Choose a tool tab, enter your topic or upload notes/code, and click Generate.</p>
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 dark:text-cyan-200/60 py-16">
+            <p class="text-base font-medium text-slate-700 dark:text-cyan-100">Ready when you are</p>
+            <p class="text-xs mt-1 max-w-sm">Touch anywhere on the screen to ripple the water, enter your topic, and click Generate.</p>
           </div>
         </div>
       </div>
 
       <!-- Adsterra Native Banner -->
-      <div id="ad-native-banner" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div id="ad-native-banner" class="p-4 rounded-2xl bg-white/75 dark:bg-slate-950/60 backdrop-blur-md border border-sky-200/80 dark:border-cyan-900/50 overflow-hidden">
         <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/15395b616bd71f848c4c8a608e4d229e"></script>
         <div id="container-15395b616bd71f848c4c8a608e4d229e"></div>
       </div>
@@ -204,13 +231,13 @@
 
   <!-- Slide-over History Drawer -->
   <div id="history-drawer" class="fixed inset-0 z-50 hidden">
-    <div id="history-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
-    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-5 flex flex-col shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+    <div id="history-backdrop" class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-l border-sky-200 dark:border-cyan-900/60 p-5 flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-sky-200 dark:border-cyan-900/60">
         <h2 class="font-bold text-base">Recent Generations (Last 5)</h2>
         <div class="flex items-center gap-2">
           <button id="clear-history-btn" type="button" class="text-xs text-red-500 hover:underline">Clear All</button>
-          <button id="close-history-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+          <button id="close-history-btn" type="button" class="p-1.5 rounded-lg hover:bg-sky-100 dark:hover:bg-slate-800">✕</button>
         </div>
       </div>
       <div id="history-list" class="flex-1 overflow-y-auto py-3 space-y-3"></div>
@@ -218,7 +245,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-lg"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-cyan-950 dark:bg-cyan-100 text-cyan-50 dark:text-cyan-950 border border-cyan-500/40 text-xs font-semibold shadow-lg"></div>
 
   <!-- App Logic -->
   <script src="app.js"></script>
