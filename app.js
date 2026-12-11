@@ -126,6 +126,94 @@ const TOOLS = {
   }
 };
 
+function initWaterRipples() {
+  var canvas = document.getElementById("water-canvas");
+  if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var ripples = [];
+  var lastMoveTime = 0;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  function spawnRipple(x, y, strong) {
+    ripples.push({
+      x: x,
+      y: y,
+      radius: strong ? 6 : 3,
+      maxRadius: strong ? 190 : 110,
+      alpha: strong ? 0.65 : 0.35,
+      speed: strong ? 2.6 : 1.9,
+      lineWidth: strong ? 2.2 : 1.4
+    });
+    if (strong) {
+      ripples.push({
+        x: x,
+        y: y,
+        radius: 1,
+        maxRadius: 135,
+        alpha: 0.45,
+        speed: 1.8,
+        lineWidth: 1.5
+      });
+    }
+    if (ripples.length > 45) {
+      ripples.splice(0, ripples.length - 45);
+    }
+  }
+
+  window.addEventListener("pointerdown", function (e) {
+    spawnRipple(e.clientX, e.clientY, true);
+  }, { passive: true });
+
+  window.addEventListener("pointermove", function (e) {
+    var now = Date.now();
+    if (now - lastMoveTime > 45) {
+      lastMoveTime = now;
+      spawnRipple(e.clientX, e.clientY, false);
+    }
+  }, { passive: true });
+
+  // Gentle ambient droplet every few seconds so the water feels alive
+  setInterval(function () {
+    if (!document.hidden && ripples.length < 6) {
+      spawnRipple(Math.random() * canvas.width, Math.random() * canvas.height, false);
+    }
+  }, 2800);
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var isDark = document.documentElement.classList.contains("dark");
+
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var r = ripples[i];
+      r.radius += r.speed;
+      r.alpha *= 0.968;
+
+      if (r.radius >= r.maxRadius || r.alpha <= 0.01) {
+        ripples.splice(i, 1);
+        continue;
+      }
+
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = isDark
+        ? "rgba(34, 211, 238, " + r.alpha.toFixed(3) + ")"
+        : "rgba(2, 132, 199, " + (r.alpha * 0.75).toFixed(3) + ")";
+      ctx.lineWidth = r.lineWidth;
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+}
+
 function renderToolForm(toolKey) {
   currentTool = toolKey;
   uploadedImageBase64 = null;
@@ -142,27 +230,29 @@ function renderToolForm(toolKey) {
   document.querySelectorAll(".tool-tab").forEach(function (btn) {
     var isActive = btn.getAttribute("data-tool") === toolKey;
     btn.className = isActive
-      ? "tool-tab active px-3 py-2.5 rounded-xl text-sm font-semibold border transition text-left bg-brand-600 text-white border-brand-600 shadow-sm"
-      : "tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-500 transition text-left";
+      ? "tool-tab active px-3 py-2.5 rounded-xl text-sm font-semibold border transition text-left bg-gradient-to-r from-cyan-500 to-blue-600 text-white border-cyan-400/50 shadow-md shadow-cyan-500/20"
+      : "tool-tab px-3 py-2.5 rounded-xl text-sm font-semibold border border-sky-200/80 dark:border-cyan-900/60 bg-white/75 dark:bg-slate-900/65 backdrop-blur-md hover:border-cyan-400 transition text-left";
   });
 
   var container = document.getElementById("dynamic-fields");
   if (!container) return;
   container.innerHTML = "";
 
+  var inputStyle = "w-full rounded-xl border border-sky-300/80 dark:border-cyan-800/60 bg-white/90 dark:bg-slate-900/80 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400";
+
   tool.fields.forEach(function (field) {
     var wrapper = document.createElement("div");
 
     var label = document.createElement("label");
     label.htmlFor = "field-" + field.id;
-    label.className = "block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1";
+    label.className = "block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-cyan-300/75 mb-1";
     label.textContent = field.label;
     wrapper.appendChild(label);
 
     if (field.type === "select") {
       var select = document.createElement("select");
       select.id = "field-" + field.id;
-      select.className = "w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500";
+      select.className = inputStyle;
       field.options.forEach(function (opt) {
         var option = document.createElement("option");
         option.value = opt;
@@ -176,14 +266,14 @@ function renderToolForm(toolKey) {
       textarea.rows = 4;
       textarea.required = Boolean(field.required);
       textarea.placeholder = field.placeholder || "";
-      textarea.className = "w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500";
+      textarea.className = inputStyle;
       wrapper.appendChild(textarea);
     } else if (field.type === "file") {
       var input = document.createElement("input");
       input.type = "file";
       input.id = "field-" + field.id;
       input.accept = "image/png, image/jpeg, image/webp";
-      input.className = "w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-600/10 file:text-brand-600 dark:file:text-brand-400 hover:file:bg-brand-600/20";
+      input.className = "w-full text-xs text-slate-500 dark:text-cyan-200/70 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-500/15 file:text-cyan-700 dark:file:text-cyan-300 hover:file:bg-cyan-500/25";
       input.addEventListener("change", handleImageUpload);
       wrapper.appendChild(input);
 
@@ -197,7 +287,7 @@ function renderToolForm(toolKey) {
       textInput.id = "field-" + field.id;
       textInput.required = Boolean(field.required);
       textInput.placeholder = field.placeholder || "";
-      textInput.className = "w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500";
+      textInput.className = inputStyle;
       wrapper.appendChild(textInput);
     }
 
@@ -256,8 +346,8 @@ async function handleGenerate(e) {
   btn.disabled = true;
   btnText.textContent = "Generating with UniStudio AI...";
   outputEl.innerHTML =
-    '<div class="flex flex-col items-center justify-center py-20 text-slate-400">' +
-    '<div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mb-3"></div>' +
+    '<div class="flex flex-col items-center justify-center py-20 text-cyan-500">' +
+    '<div class="w-8 h-8 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin mb-3"></div>' +
     '<p class="text-sm font-medium">Writing your ' + tool.title.toLowerCase() + ' (may take 5–12s for long papers)...</p>' +
     '</div>';
 
@@ -312,7 +402,7 @@ async function handleGenerate(e) {
     });
   } catch (err) {
     outputEl.innerHTML =
-      '<div class="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm">' +
+      '<div class="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm">' +
       '<strong>Error:</strong> ' + escapeHtml(err.message) +
       '</div>';
   } finally {
@@ -464,7 +554,7 @@ function handleExportPPTX() {
     });
 
     var slide = pptx.addSlide();
-    slide.addText(slideTitle, { x: 0.5, y: 0.4, w: "90%", h: 0.8, fontSize: 24, bold: true, color: "1E1B4B" });
+    slide.addText(slideTitle, { x: 0.5, y: 0.4, w: "90%", h: 0.8, fontSize: 24, bold: true, color: "0E7490" });
     slide.addText(bullets.length ? bullets : [{ text: "Slide content" }], {
       x: 0.6, y: 1.3, w: "88%", h: 5.2, valign: "top"
     });
@@ -504,9 +594,9 @@ function renderHistoryList() {
   container.innerHTML = "";
   list.forEach(function (item) {
     var card = document.createElement("div");
-    card.className = "p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-brand-500 cursor-pointer transition bg-slate-50 dark:bg-slate-800/60";
+    card.className = "p-3 rounded-xl border border-sky-200 dark:border-cyan-900/60 hover:border-cyan-400 cursor-pointer transition bg-sky-50/70 dark:bg-slate-900/70";
     card.innerHTML =
-      '<div class="flex items-center justify-between text-[11px] text-brand-500 font-semibold">' +
+      '<div class="flex items-center justify-between text-[11px] text-cyan-600 dark:text-cyan-400 font-semibold">' +
       '<span>' + escapeHtml(item.toolTitle) + '</span>' +
       '<span class="text-slate-400 font-normal">' + escapeHtml(item.timestamp) + '</span>' +
       '</div>' +
@@ -567,6 +657,7 @@ function escapeHtml(str) {
 
 function initApp() {
   initTheme();
+  initWaterRipples();
   renderToolForm("assignment");
   renderHistoryList();
 
