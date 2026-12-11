@@ -47,8 +47,8 @@ module.exports = async function handler(req, res) {
     }
 
     const models = [
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite"
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash"
     ];
 
     for (let k = 0; k < keys.length; k++) {
