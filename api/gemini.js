@@ -28,9 +28,11 @@ module.exports = async function handler(req, res) {
 
   if (!keys.length && !groqKey) {
     return res.status(200).json({
-      candidates: [{ content: { parts: [{ text: "Service configuration error. Please contact the site admin." }] } }]
+      candidates: [{ content: { parts: [{ text: "No API keys found in Vercel Environment Variables." }] } }]
     });
   }
+
+  let lastError = "Unknown error";
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
@@ -45,16 +47,14 @@ module.exports = async function handler(req, res) {
     }
 
     const models = [
-      "gemini-3.5-flash-lite",
-      "gemini-3.8-flash",
-      "gemini-4-hydrogen",
-      "gemini-3.5-flash"
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite"
     ];
 
     for (let k = 0; k < keys.length; k++) {
       const apiKey = keys[k];
       for (let m = 0; m < models.length; m++) {
-        if (k > 0 || m > 0) await sleep(250);
+        if (k > 0 || m > 0) await sleep(200);
 
         const geminiRes = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${models[m]}:generateContent?key=${apiKey}`,
@@ -64,8 +64,7 @@ module.exports = async function handler(req, res) {
             body: JSON.stringify({
               contents: [{ parts }],
               generationConfig: {
-                maxOutputTokens: 8192,
-                thinkingConfig: { thinkingBudget: 0 }
+                maxOutputTokens: 8192
               }
             })
           }
@@ -76,14 +75,14 @@ module.exports = async function handler(req, res) {
           return res.status(200).json(data);
         }
 
-        // If key itself is invalid/blocked (400/403), skip straight to the next key
+        lastError = `Gemini ${models[m]} (${geminiRes.status}): ${data?.error?.message || "Failed"}`;
+
         if (geminiRes.status === 400 || geminiRes.status === 403) {
           break;
         }
       }
     }
 
-    // Optional ultra-fast fallback if GROQ_API_KEY is configured and no image was uploaded
     if (groqKey && !imageBase64) {
       const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -105,18 +104,20 @@ module.exports = async function handler(req, res) {
           candidates: [{ content: { parts: [{ text: fallbackText }] } }]
         });
       }
+
+      lastError += ` | Groq (${groqRes.status}): ${groqData?.error?.message || "Failed"}`;
     }
 
     return res.status(200).json({
       candidates: [{
         content: {
-          parts: [{ text: "High traffic right now—please wait 5 seconds and click Generate again." }]
+          parts: [{ text: `Temporary API error (${lastError}). Please wait 5 seconds and click Generate again.` }]
         }
       }]
     });
   } catch (err) {
     return res.status(200).json({
-      candidates: [{ content: { parts: [{ text: "Connection interrupted. Please click Generate again." }] } }]
+      candidates: [{ content: { parts: [{ text: `Server error: ${err.message}` }] } }]
     });
   }
 };
