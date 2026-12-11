@@ -21,10 +21,28 @@ const TOOLS = {
       { id: "notes", label: "Extra Rubric / Key Points (Optional)", type: "textarea", placeholder: "Paste professor rubric or specific subheadings..." }
     ],
     buildPrompt: function (v, tone) {
-      return "Write a comprehensive " + v.level + " level academic assignment for course \"" + (v.course || "General") + "\" on the topic: \"" + v.topic + "\". " +
-        "Target length: " + v.words + ". Writing tone/style: " + tone + ". " +
-        "Additional instructions: " + (v.notes || "Include an Introduction with a clear thesis, structured body headings, critical analysis, Conclusion, and References") + ". " +
-        "Format references in " + v.cite + " style and output clean Markdown.";
+      var numericTarget = parseInt(String(v.words).replace(/[^0-9]/g, ""), 10) || 500;
+      var lengthDirective =
+        numericTarget >= 1000
+          ? "STRICT LENGTH REQUIREMENT: You MUST write a full, in-depth academic paper of AT LEAST " +
+            numericTarget +
+            " words (do NOT summarize or stop short). Expand every section with thorough explanations, concrete examples, real-world evidence, and multi-paragraph analysis:\n" +
+            "- Title & Abstract (~120 words)\n" +
+            "- 1. Introduction & Thesis Statement (~" + Math.round(numericTarget * 0.15) + " words)\n" +
+            "- 2. Historical Background & Theoretical Framework (~" + Math.round(numericTarget * 0.2) + " words)\n" +
+            "- 3. Core Analysis & Key Dimensions (~" + Math.round(numericTarget * 0.25) + " words)\n" +
+            "- 4. Challenges, Limitations & Case Evidence (~" + Math.round(numericTarget * 0.2) + " words)\n" +
+            "- 5. Conclusion & Future Recommendations (~" + Math.round(numericTarget * 0.12) + " words)\n" +
+            "- References (" + v.cite + " format, 5 to 8 scholarly sources)\n"
+          : "Target length: ~500 words with a clear Introduction, 3 structured body sections, Conclusion, and References in " + v.cite + " format.\n";
+
+      return (
+        "Write a comprehensive " + v.level + " level university assignment for course \"" + (v.course || "General") + "\" on the topic: \"" + v.topic + "\".\n" +
+        "Writing tone/style: " + tone + ".\n" +
+        lengthDirective +
+        "Additional rubric/instructions: " + (v.notes || "Maintain rigorous academic depth, clear Markdown headings (##), and well-developed paragraphs.") + "\n" +
+        "Output clean Markdown only."
+      );
     }
   },
 
@@ -38,8 +56,8 @@ const TOOLS = {
       { id: "image", label: "Optional: Upload Whiteboard / Textbook Photo", type: "file" }
     ],
     buildPrompt: function (v, tone) {
-      return "Create structured study notes for \"" + v.subject + "\" using the \"" + v.noteStyle + "\" format. " +
-        "Writing tone/style: " + tone + ". Bold key terms and add Quick Takeaways at the end. " +
+      return "Create detailed, thorough study notes for \"" + v.subject + "\" using the \"" + v.noteStyle + "\" format. " +
+        "Writing tone/style: " + tone + ". Bold key terms, include clear examples, and add Quick Takeaways at the end. " +
         "Material:\n\n" + (v.notes || "(Analyze the uploaded image.)");
     }
   },
@@ -236,11 +254,11 @@ async function handleGenerate(e) {
   var outputEl = document.getElementById("output-container");
 
   btn.disabled = true;
-  btnText.textContent = "Generating with Gemini 2.5 Flash...";
+  btnText.textContent = "Generating with UniStudio AI...";
   outputEl.innerHTML =
     '<div class="flex flex-col items-center justify-center py-20 text-slate-400">' +
     '<div class="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mb-3"></div>' +
-    '<p class="text-sm font-medium">Generating your ' + tool.title.toLowerCase() + '...</p>' +
+    '<p class="text-sm font-medium">Writing your ' + tool.title.toLowerCase() + ' (may take 5–12s for long papers)...</p>' +
     '</div>';
 
   try {
@@ -257,7 +275,7 @@ async function handleGenerate(e) {
     });
 
     if (!res.ok) {
-      throw new Error("Worker HTTP " + res.status);
+      throw new Error("Server HTTP " + res.status);
     }
 
     var data = await res.json();
@@ -276,7 +294,7 @@ async function handleGenerate(e) {
       "";
 
     if (!text) {
-      throw new Error("No response received from Gemini.");
+      throw new Error("No response received from AI.");
     }
 
     displayOutput(text);
@@ -340,26 +358,65 @@ function handleCopy() {
 
 function handleExportPDF() {
   if (!rawMarkdownOutput) return showToast("Generate content first!");
+  if (typeof html2pdf === "undefined") {
+    return showToast("PDF library is still loading. Try again in 2 seconds.");
+  }
   triggerSmartlink();
+  showToast("Preparing full multi-page PDF...");
 
-  var clone = document.getElementById("output-container").cloneNode(true);
-  clone.style.maxHeight = "none";
-  clone.style.overflow = "visible";
-  clone.style.color = "#0f172a";
-  clone.style.background = "#ffffff";
-  clone.style.padding = "20px";
+  var renderedHtml =
+    typeof marked !== "undefined" && marked.parse
+      ? marked.parse(rawMarkdownOutput)
+      : "<pre style='white-space:pre-wrap;font-family:Georgia,serif;'>" + escapeHtml(rawMarkdownOutput) + "</pre>";
+
+  var wrapper = document.createElement("div");
+  wrapper.style.position = "fixed";
+  wrapper.style.left = "-9999px";
+  wrapper.style.top = "0";
+  wrapper.style.width = "720px";
+  wrapper.style.background = "#ffffff";
+  wrapper.style.color = "#111827";
+  wrapper.style.zIndex = "-1";
+
+  wrapper.innerHTML =
+    "<style>" +
+    ".pdf-sheet { font-family: Georgia, 'Times New Roman', serif; color: #111827 !important; background: #ffffff !important; padding: 10px 14px; line-height: 1.65; font-size: 12pt; }" +
+    ".pdf-sheet * { color: #111827 !important; background: transparent !important; max-height: none !important; overflow: visible !important; }" +
+    ".pdf-sheet h1 { font-size: 20pt; font-weight: bold; margin: 0 0 12px 0; page-break-after: avoid; }" +
+    ".pdf-sheet h2 { font-size: 15pt; font-weight: bold; margin: 18px 0 8px 0; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; page-break-after: avoid; }" +
+    ".pdf-sheet h3 { font-size: 13pt; font-weight: bold; margin: 14px 0 6px 0; page-break-after: avoid; }" +
+    ".pdf-sheet p { margin: 0 0 10px 0; text-align: justify; }" +
+    ".pdf-sheet ul, .pdf-sheet ol { margin: 0 0 12px 22px; }" +
+    ".pdf-sheet li { margin-bottom: 5px; }" +
+    ".pdf-sheet pre, .pdf-sheet code { font-family: 'Courier New', monospace; font-size: 10pt; background: #f3f4f6 !important; padding: 2px 4px; }" +
+    ".pdf-sheet pre { padding: 10px; border: 1px solid #e5e7eb; white-space: pre-wrap; }" +
+    ".pdf-sheet table { width: 100%; border-collapse: collapse; margin: 12px 0; }" +
+    ".pdf-sheet th, .pdf-sheet td { border: 1px solid #9ca3af; padding: 6px 8px; text-align: left; }" +
+    "</style>" +
+    "<div class='pdf-sheet'>" + renderedHtml + "</div>";
+
+  document.body.appendChild(wrapper);
+  var target = wrapper.querySelector(".pdf-sheet");
 
   html2pdf()
-    .from(clone)
+    .from(target)
     .set({
-      margin: 12,
-      filename: "UniStudio-" + currentTool + ".pdf",
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      margin: [14, 14, 14, 14],
+      filename: "UniStudio-" + currentTool + "-" + Date.now() + ".pdf",
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: "#ffffff" },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["avoid-all", "css", "legacy"] }
     })
-    .save();
-
-  showToast("Downloading PDF...");
+    .save()
+    .then(function () {
+      if (wrapper.parentNode) document.body.removeChild(wrapper);
+      showToast("PDF downloaded!");
+    })
+    .catch(function () {
+      if (wrapper.parentNode) document.body.removeChild(wrapper);
+      showToast("PDF export failed. Try Word (.doc) or Copy.");
+    });
 }
 
 function handleExportWord() {
@@ -544,20 +601,4 @@ function initApp() {
   if (closeHistBtn) closeHistBtn.addEventListener("click", function () { toggleHistoryDrawer(false); });
 
   var backdrop = document.getElementById("history-backdrop");
-  if (backdrop) backdrop.addEventListener("click", function () { toggleHistoryDrawer(false); });
-
-  var clearBtn = document.getElementById("clear-history-btn");
-  if (clearBtn) {
-    clearBtn.addEventListener("click", function () {
-      localStorage.removeItem(HISTORY_STORAGE_KEY);
-      renderHistoryList();
-      showToast("History cleared");
-    });
-  }
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initApp);
-} else {
-  initApp();
-}
+  if (backdrop) backdrop.addEventListener("click", function ()
